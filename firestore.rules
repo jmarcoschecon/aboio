@@ -1,0 +1,46 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /fazendas/{faz} {
+      function logado() { return request.auth != null; }
+      function membroDoc() { return /databases/$(database)/documents/fazendas/$(faz)/membros/$(request.auth.uid); }
+      function membro() { return logado() && exists(membroDoc()); }
+      function papel() { return get(membroDoc()).data.papel; }
+      function admin() { return membro() && papel() == 'admin'; }
+      function email() { return request.auth.token.email.lower(); }
+
+      // documento da fazenda: o primeiro usuário cria e vira dono
+      allow read: if logado();
+      allow create: if logado() && request.resource.data.dono == request.auth.uid;
+      allow update, delete: if admin();
+
+      // usuários da fazenda
+      match /membros/{uid} {
+        allow read: if logado() && (request.auth.uid == uid || membro());
+        // o dono se cadastra como admin ao criar a fazenda
+        allow create: if logado() && request.auth.uid == uid && (
+          (get(/databases/$(database)/documents/fazendas/$(faz)).data.dono == request.auth.uid && request.resource.data.papel == 'admin')
+          || (exists(/databases/$(database)/documents/fazendas/$(faz)/convites/$(email()))
+              && request.resource.data.papel == get(/databases/$(database)/documents/fazendas/$(faz)/convites/$(email())).data.papel));
+        allow update: if admin() && (request.auth.uid != uid || request.resource.data.papel == resource.data.papel);
+        allow delete: if admin() && request.auth.uid != uid;
+      }
+
+      // convites por e-mail (só o administrador cria)
+      match /convites/{em} {
+        allow read: if admin() || (logado() && email() == em);
+        allow create, update: if admin();
+        allow delete: if admin() || (logado() && email() == em);
+      }
+
+      // dados do sistema
+      match /{col}/{doc} {
+        allow read: if membro();
+        allow write: if membro() && !(col in ['membros', 'convites']) && (
+          papel() in ['admin', 'editor'] ||
+          (papel() == 'vaqueiro' && col in ['fornecimentos', 'tarefas', 'sanitario', 'pesagens', 'relpesagens', 'movimentos', 'estoque', 'mortes', 'nascimentos', 'animais', 'transferencias', 'chuvas'])
+        );
+      }
+    }
+  }
+}
