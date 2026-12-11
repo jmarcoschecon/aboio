@@ -1,0 +1,27 @@
+name: Publicar no Firebase (aboio.web.app)
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    if: ${{ github.repository == 'jmarcoschecon/aboio' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Credenciais do Firebase
+        env:
+          SA: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+        run: |
+          if [ -z "$SA" ]; then echo "Falta o segredo FIREBASE_SERVICE_ACCOUNT"; exit 1; fi
+          printf '%s' "$SA" > "$RUNNER_TEMP/sa.json"
+          echo "GOOGLE_APPLICATION_CREDENTIALS=$RUNNER_TEMP/sa.json" >> "$GITHUB_ENV"
+      - name: Cria o site aboio (só na primeira vez)
+        run: npx -y firebase-tools@13 hosting:sites:get aboio --project aboio-gestao || npx -y firebase-tools@13 hosting:sites:create aboio --project aboio-gestao --non-interactive
+      - name: Publica
+        run: npx -y firebase-tools@13 deploy --only hosting --project aboio-gestao --non-interactive
