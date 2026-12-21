@@ -1,7 +1,7 @@
 /* ===== Aboio · visual novo (prévia) ===== */
 :root{--bg:#f7f4ee;--card:#fdfbf7;--ink:#1f1b16;--mut:#5e554a;--line:rgba(31,27,22,.10);--pri:#9a5b1f;--pri2:#f3e7d8;--gold:#c8813a;--dark:#1f2937;--good:#2f6b3a;--warn:#9a5b1f;--warnbg:#fbf1e4;--bad:#a33a2c;--badbg:#fbeee6;--r:12px}
 html,body{font-family:'IBM Plex Sans',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;color:var(--ink)}
-.v,.vg-big b,.vg-gv,.vg-duo b,.vg-cost b,.vg-mini b,.cv-k b,.cv-mc b,.vq-info b,.vq-it b,.vg-fv,.vg-stn b{font-family:'IBM Plex Mono',ui-monospace,monospace;font-variant-numeric:tabular-nums;font-weight:500!important;letter-spacing:0!important}
+.v,.vg-big b,.vg-gv,.vg-duo b,.vg-cost b,.vg-mini b,.cv-k b,.cv-mc b,.vq-info b,.vq-it b,.vg-fv,.vg-stn b{font-variant-numeric:tabular-nums;font-weight:500!important;letter-spacing:-.01em!important}
 table.t .n,.rr b{font-variant-numeric:tabular-nums}
 
 /* barra de cima: sem filete dourado, nome em serifa discreta */
@@ -129,3 +129,43 @@ table.t td,table.t th{border-bottom-color:var(--line)}
 .vg-g .vg-pill{align-self:flex-start;margin-top:6px}
 .vg-al-cut .alert:nth-child(n+5){display:none}.vg-al-mais{display:inline-flex;margin-top:10px}
 @media(max-width:600px){.vg-big b{font-size:17px!important;white-space:nowrap!important;overflow-wrap:normal!important}#pvTag{max-width:30vw;overflow:hidden;text-overflow:ellipsis}}
+
+/* refinamento 2 */
+.tile .v{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:22px}
+.tiles{grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px}
+.cv-k b{font-size:20px}
+.cv-mc{border:1px solid var(--line)!important;background:var(--card)}
+.cv-mc.ok b{color:var(--good)}.cv-mc.bad b{color:var(--bad)}
+.cv-pill{border-width:1px}
+/* botões de ação nas listas: discretos até passar o mouse */
+.list .row .btn.sm{background:transparent;border-color:transparent;color:var(--mut);padding:5px 8px}
+.list .row .btn.sm:hover{background:#efe9df;color:var(--ink)}
+.list .row .btn.sec.sm{color:#7a4614}
+.list .row .btn.danger.sm{color:var(--bad)}
+.list .row{padding:12px 16px}
+.rm .t{font-weight:500}
+/* avisos em faixa calma */
+.ro{background:#fbf1e4;color:#7a4614}
+/* caixas de texto e filtros com altura igual */
+.fbar input,.fbar select{height:40px;padding:0 12px;font-size:14px}
+.fbar{gap:8px}
+/* tabelas: cabeçalho discreto, linhas com respiro */
+table.t td{padding:9px 8px}table.t th{padding:8px}
+table.t tr[data-act]:hover td,table.t tr[data-id]:hover td{background:#f6f2ea}
+/* modal */
+.modal{background:#fdfbf7;border-radius:16px 16px 0 0}
+@media(min-width:700px){.modal{border-radius:16px}}
+.mh{padding:16px 20px}.mb{padding:20px}.mf{padding:12px 20px calc(12px + env(safe-area-inset-bottom))}
+.ov{background:rgba(31,27,22,.40)}
+.fld{color:var(--mut);font-weight:400}
+/* barra de cima no computador: só o essencial */
+@media(min-width:900px){.top{background:#1f2937}}
+/* tarefas: números neutros, só atraso em vermelho */
+@media(max-width:600px){
+ .tiles{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ .tile{padding:12px 14px}.tile .v{font-size:18px}
+ .fbar{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+ .fbar input[type=search]{grid-column:1/-1}
+ .fbar select,.fbar input{width:100%}
+ .top{gap:8px}
+}

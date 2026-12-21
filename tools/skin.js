@@ -12,5 +12,5 @@ function vgGauge(v,m,dec){
  return '<div class="mt-bar" role="img" aria-label="'+(v!=null&&isFinite(v)?num(v,dec):'sem dados')+(has?' de meta '+num(m.meta,dec):'')+'">'+zona+fill+tick+'</div>'+
   '<div class="mt-esc"><span>0</span>'+(has?'<span>meta '+num(m.meta,dec)+'</span>':'')+'<span>'+num(top,dec>1?1:0)+'</span></div>';
 }
-(function(){try{var t=document.querySelector('.top');if(t&&!document.getElementById('pvTag')){var s=document.createElement('span');s.id='pvTag';s.textContent='Prévia do novo visual';s.style.cssText='font-size:12px;padding:4px 10px;border-radius:99px;background:#c8813a;color:#1f1b16;white-space:nowrap;font-weight:500';t.insertBefore(s,document.getElementById('status'))}}catch(e){}})();
+(function(){try{var t=document.querySelector('.top');if(t&&!document.getElementById('pvTag')){var s=document.createElement('span');s.id='pvTag';s.textContent=innerWidth<600?'Prévia':'Prévia do novo visual';s.style.cssText='font-size:12px;padding:4px 10px;border-radius:99px;background:#c8813a;color:#1f1b16;white-space:nowrap;font-weight:500';t.insertBefore(s,document.getElementById('status'))}}catch(e){}})();
 setTimeout(function(){try{if(typeof render==='function')render()}catch(e){}},0);

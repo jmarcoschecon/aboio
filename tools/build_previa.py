@@ -12,6 +12,33 @@ FONTS = ('<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wgh
          '&family=IBM+Plex+Mono:wght@400;500&family=Fraunces:opsz,wght@9..144,500&display=swap" rel="stylesheet">')
 
 
+# cores dos gráficos: azul-marinho para o principal, pedra para o secundário, cobre para destaque
+NAVY, STONE, SLATE, COPPER, RED, GREEN = '#1f2937', '#c9bfae', '#5b6676', '#9a5b1f', '#a33a2c', '#2f6b3a'
+REMAP = {
+    'vgChFin': {'#4f7a3c': NAVY, '#c46a3a': STONE},
+    'fluxoSvg': {'#4f7a3c': NAVY, '#b23b2e': STONE},
+    'vFluxo': {'#4f7a3c': NAVY, '#b23b2e': STONE, '#2a6f97': SLATE},
+    'tarGraf': {'#2a6f97': SLATE, '#4f7a3c': GREEN, '#b23b2e': RED},
+    'vgCiclo': {'#6f9150': SLATE, '#b07a45': COPPER, '#9a9ea6': '#8d877d', '#b5b8be': '#d8d1c4', '#eef0e6': '#f3efe7'},
+    'vgChCusto': {'#2a78d6': NAVY, '#b07a45': STONE, '#c46a3a': COPPER},
+    'vgChRebanho': {'#2a78d6': NAVY, '#d06a9a': '#c8813a', '#4f7a3c': SLATE},
+    'vVisaoGeral': {'#4f7a3c': NAVY, '#b07a45': STONE},
+    'paretoSvg': {'#1f6fae': '#c8813a'},
+    'vEquipe': {'#4f7a3c': GREEN},
+}
+
+
+def recolor(html, fn, reps):
+    i = html.find('function ' + fn + '(')
+    if i < 0:
+        return html
+    j = html.find('\nfunction ', i + 10)
+    part = html[i:j]
+    for a, b in reps.items():
+        part = part.replace(a, b)
+    return html[:i] + part + html[j:]
+
+
 def skin(html: str, vaqueiro: bool) -> str:
     up = '../../' if vaqueiro else '../'
     # caminhos: a prévia fica uma pasta (ou duas) abaixo da raiz
@@ -31,9 +58,9 @@ def skin(html: str, vaqueiro: bool) -> str:
     body = EMOJI.sub('', body)
     html = head + sep + body
     # gráfico financeiro: entradas em azul-marinho, saídas em pedra
-    i = html.find('function vgChFin(')
-    j = html.find('\nfunction ', i + 10)
-    html = html[:i] + html[i:j].replace('#4f7a3c', '#1f2937').replace('#c46a3a', '#c9bfae') + html[j:]
+    for fn, reps in REMAP.items():
+        html = recolor(html, fn, reps)
+    html = html.replace("const PCOR={A:'#c0453a',B:'#e0b23a',C:'#4f8a4c'};", "const PCOR={A:'#1f2937',B:'#8d877d',C:'#c9bfae'};")
     # camada visual nova, depois do CSS original
     html = html.replace('</style>\n</head>', SKIN_CSS + '\n</style>\n</head>', 1)
     html = html.replace('</body>', '<script>' + SKIN_JS + '</script>\n</body>', 1)
