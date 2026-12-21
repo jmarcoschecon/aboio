@@ -169,3 +169,14 @@ table.t tr[data-act]:hover td,table.t tr[data-id]:hover td{background:#f6f2ea}
  .fbar select,.fbar input{width:100%}
  .top{gap:8px}
 }
+
+.vq-late{color:#a33a2c;font-size:13px;font-weight:500;margin-bottom:4px}
+/* painel: 4 números principais; o resto em "ver mais" */
+.vg-big>div:nth-child(10){order:-1}
+.vg-big>div:nth-child(1){order:-4}.vg-big>div:nth-child(2){order:-3}.vg-big>div:nth-child(3){order:-2}
+.vg-big:not(.pv-mais)>div:not(:nth-child(1)):not(:nth-child(2)):not(:nth-child(3)):not(:nth-child(10)){display:none}
+.vg-big>div:nth-child(1) b,.vg-big>div:nth-child(2) b,.vg-big>div:nth-child(3) b,.vg-big>div:nth-child(10) b{font-size:28px!important}
+.pv-mais-btn{display:flex;justify-content:flex-end;margin:-6px 0 16px}
+.pv-mais-btn button{background:none;border:0;color:#9a5b1f;font:500 14px 'IBM Plex Sans',sans-serif;cursor:pointer;padding:6px 0}
+.pv-mais-btn button:hover{text-decoration:underline}
+@media(max-width:600px){.vg-big>div:nth-child(1) b,.vg-big>div:nth-child(2) b,.vg-big>div:nth-child(3) b,.vg-big>div:nth-child(10) b{font-size:22px!important}}

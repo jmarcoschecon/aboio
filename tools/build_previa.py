@@ -61,6 +61,9 @@ def skin(html: str, vaqueiro: bool) -> str:
     for fn, reps in REMAP.items():
         html = recolor(html, fn, reps)
     html = html.replace("const PCOR={A:'#c0453a',B:'#e0b23a',C:'#4f8a4c'};", "const PCOR={A:'#1f2937',B:'#8d877d',C:'#c9bfae'};")
+    # app do vaqueiro: tarefa atrasada com marca lateral fina, sem fundo rosa
+    html = html.replace(";border-left:6px solid #b23b2e!important;background:#fbe9e6!important", ";border-left:4px solid #a33a2c!important")
+    html = html.replace('<div class="tar-bdg" style="margin-bottom:6px">ATRASADA há', '<div class="vq-late">Atrasada há')
     # camada visual nova, depois do CSS original
     html = html.replace('</style>\n</head>', SKIN_CSS + '\n</style>\n</head>', 1)
     html = html.replace('</body>', '<script>' + SKIN_JS + '</script>\n</body>', 1)

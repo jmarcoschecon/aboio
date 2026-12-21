@@ -14,3 +14,10 @@ function vgGauge(v,m,dec){
 }
 (function(){try{var t=document.querySelector('.top');if(t&&!document.getElementById('pvTag')){var s=document.createElement('span');s.id='pvTag';s.textContent=innerWidth<600?'Prévia':'Prévia do novo visual';s.style.cssText='font-size:12px;padding:4px 10px;border-radius:99px;background:#c8813a;color:#1f1b16;white-space:nowrap;font-weight:500';t.insertBefore(s,document.getElementById('status'))}}catch(e){}})();
 setTimeout(function(){try{if(typeof render==='function')render()}catch(e){}},0);
+
+var pvMais=false;
+function pvDecora(){try{var g=document.querySelector('.vg-big');if(!g)return;g.classList.toggle('pv-mais',pvMais);
+ if(!g.nextElementSibling||!g.nextElementSibling.classList.contains('pv-mais-btn')){var d=document.createElement('div');d.className='pv-mais-btn';d.innerHTML='<button type="button"></button>';g.after(d);
+  d.firstChild.addEventListener('click',function(e){e.stopPropagation();pvMais=!pvMais;pvDecora()})}
+ var b=g.nextElementSibling.firstChild;b.textContent=pvMais?'Mostrar menos':'Ver mais 7 números';b.setAttribute('aria-expanded',pvMais)}catch(e){}}
+(function(){if(typeof render!=='function')return;var r0=render;render=function(){var x=r0.apply(this,arguments);pvDecora();return x};pvDecora()})();
