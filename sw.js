@@ -1,5 +1,5 @@
 /* Aboio · service worker: guarda o app no aparelho para abrir sem internet */
-const V='aboio-v38-2026-12-21b';
+const V='aboio-v39-2026-12-21b';
 const BASE=['./','index.html','vaqueiro/','vaqueiro/manifest.webmanifest','config.js','fb.js','manifest.webmanifest','icons/app-192.png','icons/app-512.png','icons/vaq-192.png','icons/vaq-512.png','icons/apple-app.png','icons/apple-vaq.png'];
 const SDK=['https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js','https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js','https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(async c=>{await c.addAll(BASE);await Promise.all(SDK.map(u=>c.add(new Request(u,{mode:'cors'})).catch(()=>{})))}).then(()=>self.skipWaiting()))});

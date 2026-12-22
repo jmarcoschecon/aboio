@@ -71,6 +71,8 @@ def skin(html: str, vaqueiro: bool) -> str:
 
 
 def main():
+    if 'pv-mais' in (ROOT / 'index.html').read_text(encoding='utf-8'):
+        sys.exit('O visual novo já está no app oficial (21/12/2026). Esta prévia não é mais necessária.')
     src = (ROOT / 'index.html').read_text(encoding='utf-8')
     vq = (ROOT / 'vaqueiro' / 'index.html').read_text(encoding='utf-8')
     out = ROOT / 'previa'
