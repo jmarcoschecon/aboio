@@ -25,6 +25,7 @@
 
 
 
+
 <!--TEMA-HEAD-INI--><script>try{var t=localStorage.getItem('aboio_tema');if(t!=='claro'&&t!=='escuro')t=matchMedia('(prefers-color-scheme: dark)').matches?'escuro':'claro';document.documentElement.setAttribute('data-tema',t);var mt=document.querySelector('meta[name=theme-color]');if(mt)mt.setAttribute('content',t==='escuro'?'#0e1114':'#1f2937')}catch(e){}</script><!--TEMA-HEAD-FIM-->
 <style>
 :root{--bg:#f7f4ee;--card:#fff;--ink:#1f2937;--mut:#5f6878;--line:#e6e1d7;--pri:#a8662a;--pri2:#f6e9db;--gold:#c8813a;--dark:#1f2937;--good:#2f7a45;--warn:#9a6212;--warnbg:#fdf1dc;--bad:#b23b2e;--badbg:#fbe9e6;--r:12px}
@@ -536,6 +537,7 @@ nav.side a.pl-vq:hover{border-color:rgba(200,129,58,.6)}
 .fdt{display:flex;align-items:center;gap:6px;font-size:13.5px;color:var(--mut)}.fdt input{height:40px;padding:0 10px;border:1px solid rgba(31,27,22,.16);border-radius:8px;background:#fffdf9;font-size:14px}
 .fdr{display:flex;gap:8px;align-items:center}
 @media(max-width:600px){.fdr{grid-column:1/-1}.fdt{flex:1;min-width:0}.fdt input{flex:1;width:100%;min-width:0}}
+
 
 
 
@@ -1141,7 +1143,9 @@ const pesIdx=()=>memo('_p',()=>{const m={};for(const p of all('pesagens')){(m[p.
 function pesoAtual(a){const l=pesIdx()[a.id];return l&&l.length?+l[l.length-1].peso:(+a.pesoEntrada||0)}
 const ehComprado=a=>!!(a&&(a.origem==='Comprado'||a.compraId));
 const gmdBase=a=>!a||ehComprado(a)||!a.dataEntrada||!(+a.pesoEntrada)?null:{data:a.dataEntrada,peso:+a.pesoEntrada};
-function gmd(a){const pts=[];const b0=gmdBase(a);if(b0)pts.push(b0);(pesIdx()[a.id]||[]).forEach(p=>pts.push({data:p.data,peso:+p.peso}));pts.sort((x,y)=>x.data.localeCompare(y.data));if(pts.length<2)return null;const f=pts[0],l=pts[pts.length-1],d=daysBetween(f.data,l.data);return d>0?(l.peso-f.peso)/d:null}
+// pesagens repetidas no mesmo dia (vieram da importação) contam uma vez só, a última
+const pesUnicas=l=>{const o=[];(l||[]).forEach(p=>{if(o.length&&o[o.length-1].data===p.data)o[o.length-1]=p;else o.push(p)});return o};
+function gmd(a){const pts=[];const b0=gmdBase(a);if(b0)pts.push(b0);pesUnicas(pesIdx()[a.id]).forEach(p=>pts.push({data:p.data,peso:+p.peso}));pts.sort((x,y)=>x.data.localeCompare(y.data));if(pts.length<2)return null;const f=pts[0],l=pts[pts.length-1],d=daysBetween(f.data,l.data);return d>0?(l.peso-f.peso)/d:null}
 const saldos=()=>memo('_s',()=>{const m={};for(const x of all('movimentos')){m[x.itemId]=(m[x.itemId]||0)+(x.tipo==='Saída'?-1:1)*(+x.quantidade||0)}return m});
 const saldoItem=id=>{VC=null;return saldos()[id]||0};
 function talStats(t){const ops=all('operacoes').filter(o=>o.talhaoId===t.id);const custo=ops.reduce((s,o)=>s+(+o.custo||0),0);const sc=ops.filter(o=>o.tipo==='Colheita').reduce((s,o)=>s+(+o.quantidade||0),0);return{ops,custo,sc,prod:t.area>0&&sc?sc/t.area:null}}
@@ -1256,7 +1260,7 @@ function vgCiclo(c,an){const ent=+c.entrada,rS=+c.rSai,eS=+c.eSai,rc=+c.rc;const
   resumo:`Planejado: entrada com <b>${num(ent,1)} @</b>, recria em ${esc(c.rReg.toLowerCase())} até <b>${num(rS,1)} @</b> (${num(c.rGmd,3)} kg/dia${dR!=null?', '+num(dR)+' dias':''}), engorda em ${esc(c.eReg.toLowerCase())} até <b>${num(eS,1)} @</b> (${num(c.eGmd,3)} kg/dia${dE!=null?', '+num(dE)+' dias':''}). Ciclo de <b>${dR!=null&&dE!=null?num(dR+dE)+' dias':'—'}</b> e <b>${num(gan,2)} @</b> no gancho.`}}
 function vVisaoGeral(){const d=vgDados(),cf=vgCfg(),c=cf.ciclo,M=cf.metas,y=d.y;const cy=vgCiclo(c,d.an);
  const mk=today().slice(0,7),fin=all('financeiro'),sal=pre=>fin.filter(f=>(f.data||'').startsWith(pre)).reduce((s,f)=>s+(f.tipo==='Receita'?1:-1)*(+f.valor||0),0),sm=sal(mk),sy=sal(y);const pes=d.an.map(pesoAtual).filter(x=>x>0),pm=pes.length?pes.reduce((s,x)=>s+x,0)/pes.length:0;const mortes=all('mortes').filter(m=>(m.data||'').startsWith(mk)).length;const c12=custoCab12(),cm=custoCabMes(mk);const tal=all('talhoes'),aTot=tal.reduce((s,t)=>s+(+t.area||0),0),aPl=tal.filter(t=>t.status==='Plantado').reduce((s,t)=>s+(+t.area||0),0);const cfgG=get('config','geral')||{};
- const big=[[num(d.n),'Cabeças no rebanho',d.an.filter(a=>a.sexo==='Macho').length+' machos · '+d.an.filter(a=>a.sexo==='Fêmea').length+' fêmeas'+(mortes?' · '+mortes+' morte(s) no mês':''),'go" data-r="rebanho" data-s="animais'],[num(pm,0)+' kg','Peso médio',num(pm/30,1)+' @ · '+num(pes.reduce((s,x)=>s+x,0)/1000,1)+' t no total'],[d.gmd!=null?num(d.gmd,3)+' kg':'—','GMD vivo · última pesagem',d.gN?'média de '+d.gN+' animais':''],[d.diasMed!=null?num(d.diasMed):'—','Dias de fazenda · média',''],[num(d.cq)+' / '+num(d.vq),'Compradas / vendidas · '+y,'saldo '+(d.cq-d.vq>=0?'+':'')+num(d.cq-d.vq)+' cab.'],[num(d.ha)+' ha','Área de pastagem',cfgG.areaTotal?'de '+num(+cfgG.areaTotal)+' ha da fazenda':'','farm'],
+ const big=[[num(d.n),'Cabeças no rebanho',d.an.filter(a=>a.sexo==='Macho').length+' machos · '+d.an.filter(a=>a.sexo==='Fêmea').length+' fêmeas'+(mortes?' · '+mortes+' morte(s) no mês':''),'go" data-r="rebanho" data-s="animais'],[num(pm,0)+' kg','Peso médio',num(pm/30,1)+' @ · '+num(pes.reduce((s,x)=>s+x,0)/1000,1)+' t no total'],[d.gmd!=null?num(d.gmd,3)+' kg':'—','GMD vivo · última pesagem',d.gN?'média de '+d.gN+' animais pesados nos últimos 6 meses':'sem pesagem nos últimos 6 meses'],[d.diasMed!=null?num(d.diasMed):'—','Dias de fazenda · média',''],[num(d.cq)+' / '+num(d.vq),'Compradas / vendidas · '+y,'saldo '+(d.cq-d.vq>=0?'+':'')+num(d.cq-d.vq)+' cab.'],[num(d.ha)+' ha','Área de pastagem',cfgG.areaTotal?'de '+num(+cfgG.areaTotal)+' ha da fazenda':'','farm'],
   [money(sm),'Saldo do mês',mesLabel(mk),'',sm<0?'neg':'pos'],[money(sy),'Saldo do ano',y,'',sy<0?'neg':'pos'],[cm&&cm.custo!=null?money(cm.custo):'—','Custo por cabeça no mês',cm&&cm.cab?num(cm.cab,0)+' cab. médias'+(cm.parcial?' · até hoje':''):''],[c12.mes!=null?money(c12.mes):'—','Custo/cabeça/mês · 12 meses',c12.dia!=null?money(c12.dia)+' por dia':''],[d.lot!=null?num(d.lot,2):'—','Lotação · UA/ha',num(d.ua,0)+' UA']];
  const IND=[['lotacao','Taxa de lotação','UA/ha · rebanho hoje',d.lot,2],['gmd','GMD','kg/cabeça/dia · última pesagem',d.gmd,3],['arrha','Arrobas por hectare','@ vivas/ha/ano · estimado pelo GMD',d.arrha,1],['rsha','Resultado por hectare','R$/ha/ano · DRE '+y+' até agora',d.rsha,0]];
  const gauges=IND.map(([k,t,u,v,dec])=>{const m=M[k]||{};const ok=m.min!=null&&m.meta!=null&&+m.min<+m.meta;let st='Sem meta',cl='';if(v==null||!isFinite(v))st='Sem dados';else if(ok){if(m.max!=null&&m.max!==''&&v>+m.max){st='Acima do máximo';cl='bad'}else if(v>=+m.meta){st='Meta atingida';cl='ok'}else if(v>=+m.min){st='Entre mínimo e meta';cl='warn'}else{st='Abaixo do mínimo';cl='bad'}}
@@ -1888,7 +1892,7 @@ function resumoRebanho(){const T=all('animais');if(!T.length)return'';const fl=f
  <div class="tile"><div class="k">Peso médio</div><div class="v">${num(pm)} <span class="small mut">kg</span></div><div class="s">${num(pm/30,1)} @ · ${com.length<A.length?(A.length-com.length)+' sem peso':'todos pesados'}</div></div>
  <div class="tile"><div class="k">Peso total</div><div class="v">${num(pt/1000,1)} <span class="small mut">t</span></div><div class="s">${num(pt/UA_KG,1)} UA · ${num(pt/30)} @</div></div>
  ${fl?(()=>{const u=ultPes(A);return`<div class="tile"><div class="k">Última pesagem</div><div class="v" style="font-size:20px">${u?fmtD(u.data):'—'}</div><div class="s">${u?'há '+u.dias+(u.dias===1?' dia':' dias')+' · '+u.n+' de '+u.tot+' cab. pesados':'lote ainda não pesado'}</div></div><div class="tile"><div class="k">GMD da última pesagem</div><div class="v">${u&&u.gmd!=null?num(u.gmd,3):'—'} <span class="small mut">kg/dia</span></div><div class="s">${u&&u.gmd!=null?'média de '+u.gn+' animal(is) vs. pesagem anterior':u?'primeira pesagem dos animais':'sem pesagens'}</div></div>`})():''}
- <div class="tile"><div class="k">GMD médio</div><div class="v">${gm!=null?num(gm,3):'—'} <span class="small mut">kg/dia</span></div><div class="s">${gs.length} animais com 2+ pesos</div></div>
+ <div class="tile"><div class="k">GMD médio</div><div class="v">${gm!=null?num(gm,3):'—'} <span class="small mut">kg/dia</span></div><div class="s">da 1ª à última pesagem · ${gs.length} animais</div></div>
  <div class="tile"><div class="k">Origem</div><div class="v" style="font-size:18px">${num(A.length-nas)} <span class="small mut">comprados</span></div><div class="s">${nas} nascidos na fazenda</div></div>
  <div class="tile"><div class="k">Último número (brinco)</div><div class="v">${ultimoNumero()||'—'}</div><div class="s">próximo disponível: <b>${ultimoNumero()+1}</b></div></div>
  ${fl?`<div class="tile"><div class="k">Lotação do lote</div><div class="v">${ar?num(pt/UA_KG/ar,2)+' <span class="small mut">UA/ha</span>':'—'}</div><div class="s">${ar?num(pt/UA_KG,1)+' UA em '+num(ar,1)+' ha':'informe a área em Lotes'}</div></div>`:`<div class="tile"><div class="k">Movimento em ${y}</div><div class="v" style="font-size:18px">+${ent} <span class="small mut">/</span> −${vend+mort}</div><div class="s">${ent} entradas · ${vend} vendidos · ${mort} mortos</div></div>`}</div>
@@ -3054,7 +3058,7 @@ function vqConcluir(id){const t=get('tarefas',id);if(!t)return;const m=openModal
 
 
 /* ---------- diagnóstico de erros ---------- */
-const APPV='2026-12-29e';document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#status'))openDiag()});
+const APPV='2026-12-29f';document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#status'))openDiag()});
 function regErro(x,onde){const msg=(x&&(x.message||x.code||String(x)))||'erro desconhecido';const st=((x&&x.stack)||'').split('\n').slice(0,3).join(' | ').slice(0,400);
  try{const L=JSON.parse(localStorage.getItem('errosApp')||'[]');L.unshift({t:new Date().toISOString(),onde:onde||'',msg:String(msg).slice(0,200),st,on:navigator.onLine,conn,rota:route});localStorage.setItem('errosApp',JSON.stringify(L.slice(0,15)))}catch(e){}
  try{toast('Algo deu errado'+(onde?' ('+onde+')':'')+': '+String(msg).slice(0,90)+'. Toque no aviso de conexão, no topo, para ver o diagnóstico.')}catch(e){}}
@@ -3295,7 +3299,8 @@ const SIMV_DEF={nome:'',lote:'',data:'',gmd:null,base:'Carcaça',rc:52,jejum:3,p
 let simV=(()=>{try{const x=JSON.parse(localStorage.getItem('simVenda')||'null');if(x)return Object.assign({},SIMV_DEF,x)}catch(e){}return Object.assign({},SIMV_DEF)})();
 const simVKeep=()=>{try{localStorage.setItem('simVenda',JSON.stringify(simV))}catch(e){}};
 const lotesNomes=()=>all('lotes').map(l=>l.nome).sort((a,b)=>a.localeCompare(b,'pt-BR',{numeric:true}));
-function loteGmd(A){let s=0,n=0;A.forEach(a=>{const l=pesIdx()[a.id]||[];let fim=l[l.length-1],ini=l.length>1?l[l.length-2]:gmdBase(a);if(!fim||!ini)return;const d=daysBetween(ini.data,fim.data);if(d>=7){s+=(fim.peso-ini.peso)/d;n++}});return n?{gmd:s/n,n}:null}
+// GMD atual: só o último intervalo de cada animal, se a última pesagem tem até 180 dias e o intervalo fica entre 14 e 180 dias
+function loteGmd(A){let s=0,n=0;const hj=today();A.forEach(a=>{const l=pesUnicas(pesIdx()[a.id]);let fim=l[l.length-1],ini=l.length>1?l[l.length-2]:gmdBase(a);if(!fim||!ini)return;if(daysBetween(fim.data,hj)>180)return;const d=daysBetween(ini.data,fim.data);if(d>=14&&d<=180){s+=(fim.peso-ini.peso)/d;n++}});return n?{gmd:s/n,n}:null}
 function simVBase(sv){const lote=sv.lote||lotesNomes()[0]||'';const A=all('animais').filter(a=>ativo(a)&&(lote==='__sem'?!a.lote:a.lote===lote)).sort(byBrinco);
  const G=loteGmd(A);const P=A.map(a=>{const l=pesIdx()[a.id]||[];const u=l[l.length-1];return u?{peso:+u.peso,data:u.data}:(+a.pesoEntrada?{peso:+a.pesoEntrada,data:a.dataEntrada||today()}:null)});
  const com=P.filter(Boolean);const pm=com.length?com.reduce((s,p)=>s+p.peso,0)/com.length:0;return{lote,A,P,G,pm,semPeso:A.length-com.length}}
