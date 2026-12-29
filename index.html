@@ -22,6 +22,8 @@
 
 
 
+
+
 <!--TEMA-HEAD-INI--><script>try{var t=localStorage.getItem('aboio_tema');if(t!=='claro'&&t!=='escuro')t=matchMedia('(prefers-color-scheme: dark)').matches?'escuro':'claro';document.documentElement.setAttribute('data-tema',t);var mt=document.querySelector('meta[name=theme-color]');if(mt)mt.setAttribute('content',t==='escuro'?'#0e1114':'#1f2937')}catch(e){}</script><!--TEMA-HEAD-FIM-->
 <style>
 :root{--bg:#f7f4ee;--card:#fff;--ink:#1f2937;--mut:#5f6878;--line:#e6e1d7;--pri:#a8662a;--pri2:#f6e9db;--gold:#c8813a;--dark:#1f2937;--good:#2f7a45;--warn:#9a6212;--warnbg:#fdf1dc;--bad:#b23b2e;--badbg:#fbe9e6;--r:12px}
@@ -536,6 +538,8 @@ nav.side a.pl-vq:hover{border-color:rgba(200,129,58,.6)}
 
 
 
+
+
 /*TEMA-ESCURO-INI*/
 html[data-tema=escuro]{--bg:#131619;--card:#1b1f24;--ink:#e9e4da;--mut:#a39e95;--line:#3b3832;--pri:#d28c4b;--pri2:#3c3227;--gold:#d08f4c;--dark:#e9e4da;--good:#7cc590;--warn:#ecc58e;--warnbg:#3e3421;--bad:#ec8576;--badbg:#392522;--r:12px}
 html[data-tema=escuro] .top h1{color:#322f27}
@@ -775,7 +779,6 @@ html[data-tema=escuro] [style*="background:#faf7f1"]{background-color:#26231e!im
 html[data-tema=escuro] [style*="background:#fbe9e6"]{background-color:#392522!important}
 html[data-tema=escuro] [style*="background:#fbf8f0"]{background-color:#26241e!important}
 html[data-tema=escuro] [style*="background:#fff"]{background-color:#1b1f24!important}
-html[data-tema=escuro] [style*="background:#fffdf9"]{background-color:#15181c!important}
 html[data-tema=escuro] [style^="color:#1f2937"],html[data-tema=escuro] [style*=";color:#1f2937"],html[data-tema=escuro] [style*=" color:#1f2937"]{color:#e9e4da!important}
 html[data-tema=escuro] [style^="color:#2a6f97"],html[data-tema=escuro] [style*=";color:#2a6f97"],html[data-tema=escuro] [style*=" color:#2a6f97"]{color:#9bc6de!important}
 html[data-tema=escuro] [style^="color:#2f6b3a"],html[data-tema=escuro] [style*=";color:#2f6b3a"],html[data-tema=escuro] [style*=" color:#2f6b3a"]{color:#7cc590!important}
@@ -1387,7 +1390,7 @@ function vPainelGeral(){
  <div class="card" style="margin-top:14px"><h3>Custo por cabeça e rebanho – últimos 12 meses</h3><div style="overflow-x:auto"><table class="t" style="min-width:560px"><tr><th>Mês</th><th class="n">Cabeças no fim do mês</th><th class="n">Cabeças médias</th><th class="n">Despesas pecuária</th><th class="n">Custo/cabeça</th><th class="n">Por dia</th></tr>${lastMonths(12).reverse().map(k=>{const c=custoCabMes(k);return c?`<tr><td>${mesLabel(k)}${c.parcial?' <span class="mut small">(até hoje)</span>':''}</td><td class="n"><b>${num(c.fimN)}</b></td><td class="n">${num(c.cab)}</td><td class="n">${money(c.desp)}</td><td class="n"><b>${c.custo!=null?money(c.custo):'—'}</b></td><td class="n mut">${c.custo!=null?money(c.custo/c.dias):'—'}</td></tr>`:''}).join('')}${(()=>{const c=custoCab12();return c.mes!=null?`<tr style="background:var(--pri2)"><td><b>${c.lbl[0].toUpperCase()+c.lbl.slice(1)}</b> <span class="mut small">${c.n>1?mesLabel(c.ini)+' a '+mesLabel(c.fim):mesLabel(c.ini)}</span></td><td class="n"></td><td class="n mut small">${num(c.cd/30.4375)} cab.-mês</td><td class="n"><b>${money(c.desp)}</b> <span class="mut small">total</span></td><td class="n"><b>${money(c.mes)}</b></td><td class="n">${money(c.dia)}</td></tr>`:''})()}</table></div><div class="mut small" style="margin-top:6px">Despesas com setor Pecuária + centros Máquinas e Infraestrutura + Administração geral; sem compra de gado, frete/comissão de compras e vendas e investimentos ÷ média de cabeças no mês.</div></div>
  ${an.length?`<div class="card" style="margin-top:14px"><h3>Rebanho por categoria</h3>${Object.entries(cats).sort((a,b)=>b[1]-a[1]).map(([c,n])=>`<div style="margin:8px 0"><div style="display:flex;justify-content:space-between;font-size:14px"><span>${esc(c)}</span><b>${n}</b></div><div class="bar"><i style="width:${n/an.length*100}%"></i></div></div>`).join('')}</div>`:''}`}
 
-function vRebanho(){const s=sub.rebanho;let h=`<div class="hd"><h2>Rebanho</h2>${s==='animais'?'<button class="btn" data-act="expRebanho">Imprimir / exportar</button>'+(canWrite?'<button class="btn" data-act="propFerro">Proprietário pelo ferro</button><button class="btn" data-act="importar">Importar SYSCriador</button>':'')+addBtn('animais','Animal'):s==='pesagens'?(canWrite?'<button class="btn" data-act="pesarLote">Pesar lote</button>':'')+addBtn('pesagens','Pesagem'):s==='mortes'?addBtn('mortes','Lançar morte'):s==='nascimentos'?addBtn('nascimentos','Nascimento'):s==='vendas'?(canWrite?'<button class="btn pri" data-act="novaVenda">+ Venda</button>':''):s==='compras'?'<button class="btn" data-act="sub" data-page="rebanho" data-v="simulador">Simular compra</button>'+addBtn('compras','Compra'):s==='lotes'?(canWrite?'<button class="btn" data-act="transf">⇄ Transferir animais</button>':'')+addBtn('lotes','Lote'):s==='simulador'?'':s==='nutricao'?addBtn('dietas','Suplementação'):addBtn('sanitario','Manejo')}</div>`+seg('rebanho',[['animais','Animais'],['compras','Compras'],['lotes','Lotes'],['mortes','Mortes'],['nascimentos','Nascimentos'],['nutricao','Nutrição'],['pesagens','Pesagens'],['sanidade','Sanidade'],['simulador','Simulador'],['vendas','Vendas']],s);
+function vRebanho(){const s=sub.rebanho;let h=`<div class="hd"><h2>Rebanho</h2>${s==='animais'?'<button class="btn" data-act="expRebanho">Imprimir / exportar</button>'+addBtn('animais','Animal'):s==='pesagens'?(canWrite?'<button class="btn" data-act="pesarLote">Pesar lote</button>':'')+addBtn('pesagens','Pesagem'):s==='mortes'?addBtn('mortes','Lançar morte'):s==='nascimentos'?addBtn('nascimentos','Nascimento'):s==='vendas'?(canWrite?'<button class="btn pri" data-act="novaVenda">+ Venda</button>':''):s==='compras'?'<button class="btn" data-act="sub" data-page="rebanho" data-v="simulador">Simular compra</button>'+addBtn('compras','Compra'):s==='lotes'?(canWrite?'<button class="btn" data-act="transf">⇄ Transferir animais</button>':'')+addBtn('lotes','Lote'):s==='simulador'?'':s==='nutricao'?addBtn('dietas','Suplementação'):addBtn('sanitario','Manejo')}</div>`+seg('rebanho',[['animais','Animais'],['compras','Compras'],['lotes','Lotes'],['mortes','Mortes'],['nascimentos','Nascimentos'],['nutricao','Nutrição'],['pesagens','Pesagens'],['sanidade','Sanidade'],['simulador','Simulador'],['vendas','Vendas']],s);
  if(s==='simulador')return h+vSimulador();
  if(s==='nutricao')return h+vNutricao();
  if(s==='compras')return h+vCompras();
@@ -2205,28 +2208,6 @@ async function lerXlsx(buf){const u8=new Uint8Array(buf),dv=new DataView(buf);le
  const nome=Object.keys(F).filter(k=>/^xl\/worksheets\/sheet\d+\.xml$/.test(k)).sort((a,b)=>parseInt(a.match(/\d+/))-parseInt(b.match(/\d+/)))[0];if(!nome)throw new Error('planilha vazia');
  const doc=P(await rd(nome));const ci=r=>{let n=0;for(const ch of r.replace(/\d+/g,''))n=n*26+ch.charCodeAt(0)-64;return n-1};
  return[...doc.getElementsByTagName('row')].map(row=>{const out=[];[...row.getElementsByTagName('c')].forEach(c=>{const t=c.getAttribute('t'),v=c.getElementsByTagName('v')[0];let val=v?v.textContent:'';if(t==='s')val=ss[+val]??'';else if(t==='inlineStr')val=[...c.getElementsByTagName('t')].map(x=>x.textContent).join('');else if(t!=='str'&&val!==''&&!isNaN(+val))val=+val;out[ci(c.getAttribute('r')||'A')]=val});return out})}
-function openPropFerro(){if(!canWrite)return;
- const PRE={'MC':'Marcos Filho','JP':'João Pedro','AL':'Alberto'};
- const kf=a=>String(a.ferro||'').trim().toUpperCase();
- const st={todos:true,map:{}};
- const base=()=>all('animais').filter(a=>kf(a)&&(st.todos||ativo(a)));
- const ferros=()=>{const m={};base().forEach(a=>{const k=kf(a);m[k]=m[k]||{n:0,props:{}};m[k].n++;const p=propDe(a)||'Sem proprietário';m[k].props[p]=(m[k].props[p]||0)+1});return Object.entries(m).sort((a,b)=>b[1].n-a[1].n||a[0].localeCompare(b[0]))};
- ferros().forEach(([k])=>{if(!(k in st.map))st.map[k]=PRE[k]||''});
- const muda=()=>base().filter(a=>{const p=(st.map[kf(a)]||'').trim();return p&&p!==propDe(a)});
- const m=openModal(()=>({title:'Proprietário pelo ferro',body:'<div class="pf-b"></div>',foot:'<div class="pf-f" style="display:flex;gap:8px;justify-content:flex-end;width:100%"></div>'}),{form:true});
- const B=m.el.querySelector('.pf-b'),Fo=m.el.querySelector('.pf-f');
- function paint(){const F=ferros(),M=muda();
-  B.innerHTML=`<p class="mut small" style="margin:0 0 12px">Escreva o proprietário de cada ferro. Todos os animais com aquele ferro passam a ter esse proprietário. Deixe em branco para não mexer.</p>
-  <label style="display:flex;gap:8px;align-items:center;margin-bottom:12px;font-size:14px"><input type="checkbox" class="pf-t"${st.todos?' checked':''}> Incluir animais vendidos e mortos (para os relatórios de venda)</label>
-  ${F.length?`<table class="t"><tr><th>Ferro</th><th class="n">Animais</th><th>Proprietário hoje</th><th>Novo proprietário</th></tr>${F.map(([k,v])=>`<tr><td><b>${esc(k)}</b></td><td class="n">${num(v.n)}</td><td class="small mut">${Object.entries(v.props).sort((a,b)=>b[1]-a[1]).map(([p,n])=>esc(p)+' ('+n+')').join(', ')}</td><td><input type="text" class="pf-i" data-k="${esc(k)}" value="${esc(st.map[k]||'')}" list="dl_props" placeholder="não mudar" style="width:100%;min-width:140px;height:36px;padding:0 10px;border:1px solid rgba(31,27,22,.16);border-radius:8px;background:#fffdf9"></td></tr>`).join('')}</table>`:'<p>Nenhum animal tem ferro cadastrado.</p>'}
-  <datalist id="dl_props">${[...new Set(all('animais').map(propDe).filter(Boolean))].map(p=>`<option value="${esc(p)}">`).join('')}</datalist>
-  <div class="pf-r" style="margin-top:12px;font-size:14px"><b>${num(M.length)}</b> animal(is) vão mudar de proprietário.</div>`;
-  B.querySelector('.pf-t').onchange=e=>{st.todos=e.target.checked;ferros().forEach(([k])=>{if(!(k in st.map))st.map[k]=PRE[k]||''});paint()};
-  B.querySelectorAll('.pf-i').forEach(i=>i.oninput=()=>{st.map[i.dataset.k]=i.value;const n=muda().length;B.querySelector('.pf-r').innerHTML='<b>'+num(n)+'</b> animal(is) vão mudar de proprietário.';Fo.querySelector('[data-z=ok]').disabled=!n});
-  Fo.innerHTML='<button class="btn" data-z="c">Cancelar</button><button class="btn pri" data-z="ok"'+(M.length?'':' disabled')+'>Aplicar</button>';
-  Fo.querySelector('[data-z=c]').onclick=()=>closeModal(m);
-  Fo.querySelector('[data-z=ok]').onclick=()=>{const L=muda();if(!L.length)return;const cont={};L.forEach(a=>{const p=st.map[kf(a)].trim();save('animais',{proprietario:p},a.id);cont[p]=(cont[p]||0)+1});closeModal(m);toast(num(L.length)+' animal(is) atualizado(s): '+Object.entries(cont).map(([p,n])=>p+' '+n).join(', ')+' ✓')}}
- paint()}
 function openTransfer(origem){if(!canWrite)return;const lotes=all('lotes').slice().sort((a,b)=>(a.nome||'').localeCompare(b.nome||'','pt-BR',{numeric:true}));
  if(!lotes.length){toast('Crie os lotes primeiro.');return}
  const st={orig:origem??(lotes[0].nome),dest:'',data:today(),q:'',sexo:'',pmin:'',pmax:'',ord:'',sel:new Set(),step:1};
@@ -2355,60 +2336,6 @@ async function exportar(){if(exporting)return;const C=window.claude;const dl=C&&
   catch(e){const c=e&&e.code;toast(c==='declined'?'Download cancelado':c==='rate_limited'?'Já há um download aguardando confirmação':'Não foi possível baixar ('+(c||'erro')+')')}}
  finally{exporting=false}}
 
-/* ---------- importação SYSCriador ---------- */
-const SC_CAT={'BOI':'Boi','GARROTE':'Garrote','BEZERRO':'Bezerro(a)','BEZERRA':'Bezerro(a)','NOVILHA':'Novilha','VACA':'Vaca','TOURO':'Touro'};
-const scDt=s=>s&&/^\d{2}\/\d{2}\/\d{4}/.test(s)?s.slice(6,10)+'-'+s.slice(3,5)+'-'+s.slice(0,2):null;
-function scLote(n){if(!n||/inativo|aparta/i.test(n))return null;const m=String(n).trim().match(/^Mod\.?\s+([A-Za-z])\b\s*(?:\((.*)\))?/);if(m)return{nome:'Lote '+m[1].toUpperCase(),pasto:(m[2]||'').trim()||null};return{nome:String(n).trim(),pasto:null}}
-const slug=s=>norm(s).replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,40)||'x';
-function scPlano(d){const R=d.rows||[],V=d.V||{};const docs=[];const add=(c,id,b)=>docs.push([c,id,b]);const st={animais:R.length,ativos:0,vendidos:0,mortos:0,pesagens:0,compras:0,vendas:0,nascimentos:0,mortes:0,lotesNovos:[],lotesAtualizados:[],conflitos:0};
- const byB={};R.forEach(r=>{(byB[String(r[2])]=byB[String(r[2])]||[]).push(r)});
- const existB=new Set(all('animais').filter(a=>!String(a.id).startsWith('sc-')).map(a=>String(a.brinco)));
- // lotes
- const lotesUso={};R.filter(r=>r[7]==='Ativo').forEach(r=>{const m=scLote(r[6]);if(m){lotesUso[m.nome]=lotesUso[m.nome]||m;if(m.pasto)lotesUso[m.nome].pasto=m.pasto}});
- Object.values(lotesUso).forEach(m=>{const ex=all('lotes').find(l=>norm(l.nome)===norm(m.nome));if(!ex){add('lotes','sc-lote-'+slug(m.nome),{nome:m.nome,pasto:m.pasto||null});st.lotesNovos.push(m.nome)}else if(m.pasto&&!ex.pasto){add('lotes',ex.id,Object.assign({},ex,{pasto:m.pasto}));st.lotesAtualizados.push(m.nome+' → '+m.pasto)}});
- // compras
- const soAtivos=d.modo==='ativos';st.soAtivos=soAtivos;const grp={};R.filter(r=>!soAtivos&&r[10]==='Adquirido'&&r[19]>0).forEach(r=>{const k=(r[9]||'')+'|'+(r[16]||'');(grp[k]=grp[k]||[]).push(r)});const compraDe={};
- Object.entries(grp).forEach(([k,rs])=>{const cid='sc-c-'+slug(k);const nums=rs.map(r=>parseInt(r[2],10)).filter(n=>!isNaN(n));const maj=i=>{const m={};rs.forEach(r=>m[r[i]]=(m[r[i]]||0)+1);return Object.entries(m).sort((a,b)=>b[1]-a[1])[0][0]};
-  const pt=rs.reduce((s,r)=>s+(+r[15]||+r[18]||0),0);add('compras',cid,{data:scDt(rs[0][9]),sexo:maj(3)==='F'?'Fêmea':'Macho',quantidade:rs.length,pesoTotal:Math.round(pt*10)/10,valorTotal:Math.round(rs.reduce((s,r)=>s+(+r[19]||0),0)*100)/100,frete:null,comissao:null,categoria:SC_CAT[maj(5)]||null,raca:maj(4)||null,lote:null,fornecedor:rs[0][16]||null,numInicial:nums.length?Math.min(...nums):null,numFinal:nums.length?Math.max(...nums):null,obs:'Importado do SYSCriador (preço médio '+money(+rs[0][17]||0)+'/@)'});
-  rs.forEach(r=>compraDe[r[0]]=cid);st.compras++});
- // animais + pesagens
- const pesOf={};
- R.forEach(r=>{const id='sc-'+r[0];const pes=(r[21]?r[21].split(';'):[]).map(x=>{const i=x.lastIndexOf(':');return{data:scDt(x.slice(0,i)),peso:+x.slice(i+1)}}).filter(p=>p.data&&p.peso>0).sort((a,b)=>a.data.localeCompare(b.data));pesOf[r[0]]=pes;
-  const status=r[7]==='Vendido'?'Vendido':r[7]==='Morto'?'Morto':'Ativo';if(status==='Ativo')st.ativos++;else if(status==='Vendido')st.vendidos++;else st.mortos++;
-  const vend=r[20]&&V[r[20]];let saida=status==='Ativo'?null:(status==='Vendido'&&vend&&scDt(vend.dt))||scDt(r[8])||(pes.length?pes[pes.length-1].data:null);
-  const m=scLote(r[6]);const ent=scDt(r[9])||scDt(r[12])||(pes[0]&&pes[0].data)||null;const pe=+r[15]||+r[14]||(pes[0]&&pes[0].peso)||null;
-  if(existB.has(String(r[2])))st.conflitos++;
-  const curA=get('animais',id);if(curA){st.jaExistem=(st.jaExistem||0)+1;const lk={};if(compraDe[r[0]]&&curA.compraId!==compraDe[r[0]])lk.compraId=compraDe[r[0]];if(vend&&curA.vendaId!=='sc-v-'+r[20])lk.vendaId='sc-v-'+r[20];if(Object.keys(lk).length){const b=Object.assign({},curA,lk);delete b.id;add('animais',id,b);st.vinculados=(st.vinculados||0)+1}}
-  else add('animais',id,{brinco:String(r[2]),sexo:r[3]==='F'?'Fêmea':'Macho',categoria:SC_CAT[String(r[5]).toUpperCase()]||null,raca:r[4]||null,lote:status==='Ativo'&&m?m.nome:null,nascimento:scDt(r[12]),dataEntrada:ent,pesoEntrada:pe,origem:r[10]==='Nascido'?'Nascido na fazenda':'Comprado',status,dataSaida:saida,criador:r[11]||null,compraId:compraDe[r[0]]||null,vendaId:vend?'sc-v-'+r[20]:null,ferro:r[22]||null,pelagem:r[25]||null,fornecedor:r[10]==='Adquirido'?(r[16]||null):null,valorCompra:r[10]==='Adquirido'&&+r[19]>0?Math.round(+r[19]*100)/100:null,precoArrobaCompra:+r[17]||null,nome:r[26]||null,obs:[r[23]&&'Finalidade: '+r[23],r[27]&&'Origem: '+r[27],r[28]&&'Local de compra: '+r[28],r[29]].filter(Boolean).join(' · ')||null,importado:'SYSCriador'});
-  if(!curA)pes.forEach((p,i)=>{add('pesagens',id+'-p'+i,{animalId:id,data:p.data,peso:p.peso});st.pesagens++});
-  if(status==='Morto'){add('mortes','sc-m-'+r[0],{animalId:id,brinco:String(r[2]),data:saida||ent||today(),causa:'Não informada (SYSCriador)',local:'Não informado',lote:null,peso:pes.length?pes[pes.length-1].peso:pe,obs:'Importado do SYSCriador'});st.mortes++}
-  if(!curA&&r[10]==='Nascido'&&scDt(r[12])){const maes=r[13]?byB[String(r[13])]:null;add('nascimentos','sc-n-'+r[0],{data:scDt(r[12]),maeId:maes?'sc-'+maes[0][0]:null,maeBrinco:r[13]||null,sexo:r[3]==='F'?'Fêmea':'Macho',raca:r[4]||'',criador:r[11]||'',brinco:String(r[2]),peso:+r[14]||null,animalId:id,obs:'Importado do SYSCriador'});st.nascimentos++}});
- // nascimentoId nos animais
- docs.filter(x=>x[0]==='nascimentos').forEach(([c,nid,b])=>{const a=docs.find(x=>x[0]==='animais'&&x[1]===b.animalId);if(a&&!a[2].nascimentoId)a[2].nascimentoId=nid});
- // vendas
- Object.entries(V).forEach(([vid,v])=>{const rs=R.filter(r=>String(r[20])===String(vid));if(!rs.length)return;const dv=scDt(v.dt);
-  const an=rs.map(r=>{const p=(pesOf[r[0]]||[]).filter(x=>!dv||x.data<=dv);const pw=p.length?p[p.length-1].peso:((pesOf[r[0]]||[]).slice(-1)[0]||{}).peso||null;return{id:'sc-'+r[0],brinco:String(r[2]),peso:pw,lote:null}});
-  add('vendas','sc-v-'+vid,{data:dv,comprador:v.comp||'—',qtd:rs.length,pesoTotal:Math.round(an.reduce((s,a)=>s+(+a.peso||0),0)),pesoFrig:null,tipoFrig:'Carcaça',valorTotal:+v.vt||0,frete:null,comissao:null,outros:null,obs:['SYSCriador: '+num(v.arr,2)+' @ a '+money(v.pa)+'/@',v.obs].filter(Boolean).join(' · '),animais:an});st.vendas++});
- return{docs,st}}
-async function scGravar(docs,onProg){const C=['lotes','compras','vendas','animais','nascimentos','mortes','pesagens'];docs.sort((a,b)=>C.indexOf(a[0])-C.indexOf(b[0]));const now=Date.now();let done=0,fail=0;
- if(!db){docs.forEach(([c,id,b])=>{server[c][id]=Object.assign({},b,{id,criadoEm:now,atualizadoEm:now});done++});VC=null;saveLocal();onProg(done,docs.length);return{done,fail}}
- let i=0;const one=async([c,id,b])=>{const body=Object.assign({},b,{criadoEm:(server[c][id]&&server[c][id].criadoEm)||now,atualizadoEm:now});if(meId)body.por=meId;for(const k in body)if(body[k]===undefined)delete body[k];
-  for(let t=0;t<6;t++){try{await withTimeout(db.collection(c).doc(id).set(body),25000);server[c][id]=Object.assign({},body,{id});return true}catch(e){const code=e&&e.code;if(code==='invalid_argument'||code==='quota_exceeded'||code==='revoked')throw e;await new Promise(z=>setTimeout(z,600*(t+1)+Math.random()*400))}}return false};
- const worker=async()=>{while(i<docs.length){const d=docs[i++];try{if(!(await one(d)))fail++}catch(e){fail++;if(e&&(e.code==='quota_exceeded'||e.code==='revoked'||e.code==='invalid_argument')){i=docs.length;throw e}}done++;if(done%25===0||done===docs.length)onProg(done,docs.length)}};
- await Promise.all([1,2,3,4,5,6].map(worker));VC=null;saveLocal();onProg(done,docs.length);return{done,fail}}
-function openImport(){if(!canWrite)return;let plano=null;
- const m=openModal(()=>({title:'Importar do SYSCriador',body:`<div class="imp-b"><p class="small" style="margin-top:0">Selecione o arquivo <b>syscriador-rebanho.json</b> gerado a partir do SYSCriador. Antes de gravar, você verá um resumo para conferir. Rodar de novo atualiza os mesmos registros, sem duplicar.</p><input type="file" accept=".json,application/json" class="imp-f"></div>`,foot:'<button class="btn" data-x="c">Fechar</button><button class="btn pri" data-x="go" disabled>Importar</button>'}),{form:true});
- const B=m.el.querySelector('.imp-b'),go=m.el.querySelector('[data-x=go]');m.el.querySelector('[data-x=c]').onclick=()=>closeModal(m);
- B.querySelector('.imp-f').onchange=async e=>{const f=e.target.files[0];if(!f)return;let d;try{d=JSON.parse(await f.text())}catch(err){toast('Arquivo inválido.');return}if(!d||!Array.isArray(d.rows)){toast('Esse arquivo não é a exportação do SYSCriador.');return}
-  plano=scPlano(d);const s=plano.st;
-  B.insertAdjacentHTML('beforeend',`<div class="card" style="margin-top:12px;background:#faf7f1"><h3>Resumo do que será importado</h3><table class="t">${s.soAtivos?'<tr><td colspan="2" class="small" style="background:var(--pri2)"><b>Pacote só com animais ativos</b> — o valor de compra fica no cadastro de cada animal.</td></tr>':''}<tr><td>Animais no arquivo</td><td class="n"><b>${num(s.animais)}</b></td></tr>${s.jaExistem?`<tr><td class="mut">· já cadastrados (mantidos como estão${s.vinculados?'; '+num(s.vinculados)+' ligados à compra/venda':''})</td><td class="n">${num(s.jaExistem)}</td></tr>`:''}<tr><td class="mut">· ativos</td><td class="n">${num(s.ativos)}</td></tr><tr><td class="mut">· vendidos</td><td class="n">${num(s.vendidos)}</td></tr><tr><td class="mut">· mortos</td><td class="n">${num(s.mortos)}</td></tr><tr><td>Pesagens novas</td><td class="n"><b>${num(s.pesagens)}</b></td></tr><tr><td>Compras (lotes de compra com valor)</td><td class="n">${s.compras}</td></tr><tr><td>Vendas</td><td class="n">${s.vendas}</td></tr><tr><td>Nascimentos com data</td><td class="n">${s.nascimentos}</td></tr><tr><td>Registros de morte</td><td class="n">${s.mortes}</td></tr><tr><td>Lotes novos</td><td class="n">${esc(s.lotesNovos.join(', ')||'nenhum')}</td></tr><tr><td>Lotes que ganham o nome do pasto</td><td class="n small">${esc(s.lotesAtualizados.join('; ')||'nenhum')}</td></tr><tr><td><b>Total de registros</b></td><td class="n"><b>${num(plano.docs.length)}</b></td></tr></table>${s.conflitos?`<p class="small neg">Atenção: ${s.conflitos} brinco(s) já existem no sistema com outro cadastro — ficarão duplicados.</p>`:''}<p class="small mut" style="margin-bottom:0">“Mod X (nome)” do SYSCriador vira “Lote X” aqui, com o nome entre parênteses como pasto. Compras e vendas não geram lançamentos no Financeiro.</p></div><div class="imp-p small" style="margin-top:10px"></div>`);
-  go.disabled=false;go.textContent='Importar '+num(plano.docs.length)+' registros'};
- go.onclick=async()=>{if(!plano)return;go.disabled=true;m.el.querySelector('[data-x=c]').disabled=true;const P=B.querySelector('.imp-p');P.innerHTML='<div class="bar"><i style="width:0%"></i></div><div class="mut" style="margin-top:4px">Gravando… não feche esta janela.</div>';
-  try{const r=await scGravar(plano.docs,(d,t)=>{P.querySelector('i').style.width=(d/t*100)+'%';P.querySelector('.mut').textContent='Gravando… '+num(d)+' de '+num(t)+' — não feche esta janela.'});
-   P.querySelector('.mut').innerHTML=r.fail?`<span class="neg">Concluído com ${r.fail} falha(s). Rode a importação de novo para completar.</span>`:'<b class="pos">Importação concluída ✓</b>';toast('Importação concluída');scheduleRender()}
-  catch(e){P.querySelector('.mut').innerHTML='<span class="neg">Parou: '+esc((e&&e.code)||'erro')+'. Verifique seu acesso e tente de novo.</span>'}
-  m.el.querySelector('[data-x=c]').disabled=false}}
-
 /* ---------- PDF simples (gerado no aparelho) ---------- */
 const WIN={'€':128,'‚':130,'ƒ':131,'„':132,'…':133,'†':134,'‡':135,'ˆ':136,'‰':137,'Š':138,'‹':139,'Œ':140,'Ž':142,'‘':145,'’':146,'“':147,'”':148,'•':149,'–':150,'—':151,'˜':152,'™':153,'š':154,'›':155,'œ':156,'ž':158,'Ÿ':159,'→':45,'≈':126};
 const pdfStr=s=>{let o='';for(const ch of String(s??'')){let c=ch.charCodeAt(0);if(WIN[ch]!=null)c=WIN[ch];else if(c>255)c=63;const C=String.fromCharCode(c);o+=(C==='('||C===')'||C==='\\')?'\\'+C:C}return o};
@@ -2527,7 +2454,7 @@ const ACT={
  pesarLote:(d,el,e)=>{e.stopPropagation();openPesarLote(d.l!=null?d.l:undefined)},
  exportar:()=>exportar(),
  backupJson:()=>backupJson(),
- importar:()=>openImport(),
+ 
  expRebanho:()=>openExportRebanho(),
  limparLote:()=>{filt.animais.lote='';render()},
  seedPlano:()=>{if(canWrite)seedPlano()},
@@ -2537,7 +2464,7 @@ const ACT={
  relVenda:d=>{filt.rel.modo='rel';filt.rel.venda=d.id;sub.rebanho='vendas';closeModal();render()},
  verCompra:d=>verCompra(d.id),pgEdit:d=>openPg(d.col,d.id),cmpPdf:()=>cmpPdf(),vdPdf:()=>vdPdf(),vdAba:d=>{filt.vd.aba=d.v;render()},vdComp:d=>{filt.vd.comp=d.v;filt.vd.aba='graf';render();scrollTo(0,0)},
  novaVenda:d=>openVenda(d.lote||''),
- verVenda:d=>verVenda(d.id),vendaPdf:d=>vendaPdf(d.id),propFerro:()=>openPropFerro(),
+ verVenda:d=>verVenda(d.id),vendaPdf:d=>vendaPdf(d.id),
  selLote:(d,el,e)=>{e.stopPropagation();openLoteSelect(d.id)},
  verLote:(d,el,e)=>{e.stopPropagation();filt.animais.lote=d.l;filt.animais.status='Ativo';sub.rebanho='animais';render();scrollTo(0,0)},
  go:d=>{if(d.s)sub[d.r]=d.s;location.hash=d.r;route=d.r;render();scrollTo(0,0)},
@@ -3123,7 +3050,7 @@ function vqConcluir(id){const t=get('tarefas',id);if(!t)return;const m=openModal
 
 
 /* ---------- diagnóstico de erros ---------- */
-const APPV='2026-12-29c';document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#status'))openDiag()});
+const APPV='2026-12-29d';document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#status'))openDiag()});
 function regErro(x,onde){const msg=(x&&(x.message||x.code||String(x)))||'erro desconhecido';const st=((x&&x.stack)||'').split('\n').slice(0,3).join(' | ').slice(0,400);
  try{const L=JSON.parse(localStorage.getItem('errosApp')||'[]');L.unshift({t:new Date().toISOString(),onde:onde||'',msg:String(msg).slice(0,200),st,on:navigator.onLine,conn,rota:route});localStorage.setItem('errosApp',JSON.stringify(L.slice(0,15)))}catch(e){}
  try{toast('Algo deu errado'+(onde?' ('+onde+')':'')+': '+String(msg).slice(0,90)+'. Toque no aviso de conexão, no topo, para ver o diagnóstico.')}catch(e){}}
