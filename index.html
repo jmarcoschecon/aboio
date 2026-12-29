@@ -19,6 +19,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&family=Fraunces:opsz,wght@9..144,500&display=swap" rel="stylesheet">
 
+
+
 <!--TEMA-HEAD-INI--><script>try{var t=localStorage.getItem('aboio_tema');if(t!=='claro'&&t!=='escuro')t=matchMedia('(prefers-color-scheme: dark)').matches?'escuro':'claro';document.documentElement.setAttribute('data-tema',t);var mt=document.querySelector('meta[name=theme-color]');if(mt)mt.setAttribute('content',t==='escuro'?'#0e1114':'#1f2937')}catch(e){}</script><!--TEMA-HEAD-FIM-->
 <style>
 :root{--bg:#f7f4ee;--card:#fff;--ink:#1f2937;--mut:#5f6878;--line:#e6e1d7;--pri:#a8662a;--pri2:#f6e9db;--gold:#c8813a;--dark:#1f2937;--good:#2f7a45;--warn:#9a6212;--warnbg:#fdf1dc;--bad:#b23b2e;--badbg:#fbe9e6;--r:12px}
@@ -527,6 +529,11 @@ nav.side a.pl-vq:hover{border-color:rgba(200,129,58,.6)}
 @media(prefers-reduced-motion:reduce){.pl-sec .pl-ch{transition:none}}
 
 
+.fdt{display:flex;align-items:center;gap:6px;font-size:13.5px;color:var(--mut)}.fdt input{height:40px;padding:0 10px;border:1px solid rgba(31,27,22,.16);border-radius:8px;background:#fffdf9;font-size:14px}
+.fdr{display:flex;gap:8px;align-items:center}
+@media(max-width:600px){.fdr{grid-column:1/-1}.fdt{flex:1;min-width:0}.fdt input{flex:1;width:100%;min-width:0}}
+
+
 /*TEMA-ESCURO-INI*/
 html[data-tema=escuro]{--bg:#131619;--card:#1b1f24;--ink:#e9e4da;--mut:#a39e95;--line:#3b3832;--pri:#d28c4b;--pri2:#3c3227;--gold:#d08f4c;--dark:#e9e4da;--good:#7cc590;--warn:#ecc58e;--warnbg:#3e3421;--bad:#ec8576;--badbg:#392522;--r:12px}
 html[data-tema=escuro] .top h1{color:#322f27}
@@ -717,6 +724,7 @@ html[data-tema=escuro] nav.side a.pl-it.on{background:#40362a;color:#ebb57d;box-
 html[data-tema=escuro] nav.side a.pl-vq{color:#ebe6dc}
 html[data-tema=escuro] nav.side a.pl-vq{border:1px solid rgba(235,230,220,.12);background:#1b1f24}
 html[data-tema=escuro] nav.side a.pl-vq:hover{border-color:rgba(208,143,76,.6)}
+html[data-tema=escuro] .fdt input{border:1px solid rgba(235,230,220,.16);background:#15181c}
 html[data-tema=escuro] [fill="#1f2937"]{fill:#e9e4da}
 html[data-tema=escuro] [fill="#374151"]{fill:#cfc9be}
 html[data-tema=escuro] [fill="#3d372d"]{fill:#c9c3b8}
@@ -1140,7 +1148,7 @@ const SHORT={plano:'Plano',financeiro:'Finanças'};
 const ROUTES={painel:'Painel',rebanho:'Rebanho',financeiro:'Financeiro',plano:'Plano de contas',estoque:'Estoque',equipe:'Equipe'};
 let route='painel';
 const sub={plano:'contas',fin:'lanc',rebanho:'animais',estoque:'itens',equipe:'tarefas'};
-const filt={plano:{q:''},par:{per:'12m',centro:''},fin2:{},rel:{modo:'lista',venda:''},animais:{q:'',status:'Ativo',lote:'',prop:'',ferro:'',ordB:'asc',ordP:''},fin:{per:lastMonths(1)[0],setor:'',centro:'',grupo:'',tipo:'',conta:'',sit:''},ops:{tal:''},est:{q:''},pes:{lote:''}};
+const filt={plano:{q:''},par:{per:'12m',centro:''},fin2:{},rel:{modo:'lista',venda:''},animais:{q:'',status:'Ativo',lote:'',prop:'',ferro:'',ordB:'asc',ordP:''},fin:{per:lastMonths(1)[0],setor:'',centro:'',grupo:'',tipo:'',conta:'',sit:'',de:'',ate:''},ops:{tal:''},est:{q:''},pes:{lote:''}};
 const MENU=[['Início',[['painel','','Visão geral',{pa:'geral'}],['painel','','Valor do rebanho',{pa:'valor'}]]],
  ['Planejamento',[['rebanho','simulador','Simuladores']]],
  ['Rebanho',[['rebanho','animais','Animais'],['rebanho','lotes','Lotes e pastos'],['rebanho','pesagens','Pesagens'],['rebanho','compras','Compras de animais'],['rebanho','vendas','Vendas de animais'],['rebanho','sanidade','Sanidade'],['rebanho','mortes','Mortes'],['rebanho','nascimentos','Nascimentos']]],
@@ -1951,13 +1959,13 @@ function vPlanoPage(){const sb=sub.plano||'contas';const C=contas(),CC=centros()
 function vFinanceiro(){let h=`<div class="hd"><h2>Financeiro</h2><a class="btn" href="#plano" style="text-decoration:none;color:inherit">Plano de contas</a>${addBtn('financeiro','Lançamento')}</div><div class="seg subtabs" style="margin-bottom:12px"><button data-act="finAba" data-v="lanc" class="${finAba!=='dre'&&finAba!=='fluxo'?'on':''}">Lançamentos</button><button data-act="finAba" data-v="fluxo" class="${finAba==='fluxo'?'on':''}">Fluxo de caixa</button><button data-act="finAba" data-v="dre" class="${finAba==='dre'?'on':''}">DRE</button></div>`;
  if(finAba==='dre')return h+vDRE();if(finAba==='fluxo')return h+vFluxo();
  const f=filt.fin;let L=all('financeiro');
- const per=f.per;if(per!=='tudo')L=L.filter(x=>(x.data||'').startsWith(per));if(f.setor)L=L.filter(x=>setorDe(x)===f.setor);if(f.centro)L=L.filter(x=>x.centroId===f.centro);if(f.tipo)L=L.filter(x=>x.tipo===f.tipo);
+ const per=f.per;if(per==='intervalo'){if(f.de)L=L.filter(x=>(x.data||'')>=f.de);if(f.ate)L=L.filter(x=>(x.data||'')<=f.ate)}else if(per==='30d'){const d0=addDays(today(),-30),d1=today();L=L.filter(x=>(x.data||'')>=d0&&(x.data||'')<=d1)}else if(per!=='tudo')L=L.filter(x=>(x.data||'').startsWith(per));if(f.setor)L=L.filter(x=>setorDe(x)===f.setor);if(f.centro)L=L.filter(x=>x.centroId===f.centro);if(f.tipo)L=L.filter(x=>x.tipo===f.tipo);
  const hj=today(),ab=x=>x.pago==='Não',d7=addDays(hj,7),d30=addDays(hj,30);
  if(f.sit){const S={aberto:ab,pagar:x=>ab(x)&&x.tipo!=='Receita',receber:x=>ab(x)&&x.tipo==='Receita',vencidas:x=>ab(x)&&(x.data||'')<hj,semana:x=>ab(x)&&(x.data||'')>=hj&&(x.data||'')<=d7,mes30:x=>ab(x)&&(x.data||'')>=hj&&(x.data||'')<=d30,pagas:x=>!ab(x)&&x.tipo!=='Receita',recebidas:x=>!ab(x)&&x.tipo==='Receita'}[f.sit];if(S)L=L.filter(S)}if(f.grupo)L=L.filter(x=>{const c=get('contas',x.contaId);return c&&String(c.codigo).split('.')[0]===f.grupo});if(f.conta)L=L.filter(x=>f.conta==='__sem'?!(x.contaId&&get('contas',x.contaId)):x.contaId===f.conta);
  const fAberto=['aberto','pagar','receber','vencidas','semana','mes30'].includes(f.sit);L=L.slice().sort(fAberto?(a,b)=>(a.data||'').localeCompare(b.data||''):byDateDesc);
  const rec=L.filter(x=>x.tipo==='Receita').reduce((s,x)=>s+(+x.valor||0),0),dsp=L.filter(x=>x.tipo!=='Receita').reduce((s,x)=>s+(+x.valor||0),0);
  const aPagar=L.filter(x=>x.pago==='Não'&&x.tipo!=='Receita').reduce((s,x)=>s+(+x.valor||0),0),aReceber=L.filter(x=>x.pago==='Não'&&x.tipo==='Receita').reduce((s,x)=>s+(+x.valor||0),0),venc=L.filter(x=>x.pago==='Não'&&(x.data||'')<hj),vencP=venc.filter(x=>x.tipo!=='Receita').reduce((s,x)=>s+(+x.valor||0),0),vencR=venc.filter(x=>x.tipo==='Receita').reduce((s,x)=>s+(+x.valor||0),0);
- const y=new Date().getFullYear();const opts=[...lastMonths(12).map(k=>[k,mesLabel(k)]),[String(y),'Ano '+y],[String(y-1),'Ano '+(y-1)],['tudo','Todo o período']];
+ const y=new Date().getFullYear();const opts=[['intervalo','Escolher datas…'],['30d','Últimos 30 dias'],...lastMonths(12).map(k=>[k,mesLabel(k)]),[String(y),'Ano '+y],[String(y-1),'Ano '+(y-1)],['tudo','Todo o período']];
  const grupos=contas().filter(ehGrupo);
  // por centro
  const pc={};L.forEach(x=>{const k=x.centroId||'_';pc[k]=pc[k]||{r:0,d:0};pc[k][x.tipo==='Receita'?'r':'d']+=+x.valor||0});
@@ -1965,7 +1973,7 @@ function vFinanceiro(){let h=`<div class="hd"><h2>Financeiro</h2><a class="btn" 
  // despesas por grupo/conta
  const pg={};L.filter(x=>x.tipo!=='Receita').forEach(x=>{const c=get('contas',x.contaId);const g=c?grupoDe(c):null;const gk=g?g.codigo:'?';const ck=c?c.id:'?';pg[gk]=pg[gk]||{t:0,g,c:{}};pg[gk].t+=+x.valor||0;pg[gk].c[ck]=(pg[gk].c[ck]||0)+(+x.valor||0)});
  const pgs=Object.entries(pg).sort((a,b)=>String(a[0]).localeCompare(String(b[0]),'pt-BR',{numeric:true}));const mx=Math.max(1,...pgs.map(([,v])=>v.t));
- h+=`<div class="fbar"><select data-f="fin.per">${opts.map(([k,l])=>`<option value="${k}"${per===k?' selected':''}>${l}</option>`).join('')}</select><select data-f="fin.setor"><option value="">Todos os setores</option>${['Pecuária','Geral'].map(o=>`<option${f.setor===o?' selected':''}>${o}</option>`).join('')}</select><select data-f="fin.centro"><option value="">Todos os centros de custo</option>${centros().filter(c=>!f.setor||centroNoSetor(c,f.setor)).map(c=>`<option value="${c.id}"${f.centro===c.id?' selected':''}>${esc(c.nome)}</option>`).join('')}</select><select data-f="fin.grupo"><option value="">Todos os grupos</option>${grupos.map(g=>`<option value="${esc(g.codigo)}"${f.grupo===g.codigo?' selected':''}>${esc(g.codigo+' '+g.nome)}</option>`).join('')}</select><select data-f="fin.conta" style="max-width:280px"><option value="">Todas as contas gerenciais</option>${contas().filter(c=>!ehGrupo(c)&&(!f.grupo||String(c.codigo).split('.')[0]===f.grupo)).map(c=>`<option value="${c.id}"${f.conta===c.id?' selected':''}>${esc(c.codigo+' '+c.nome)}</option>`).join('')}<option value="__sem"${f.conta==='__sem'?' selected':''}>Sem conta gerencial</option></select><select data-f="fin.tipo"><option value="">Receitas e despesas</option>${['Receita','Despesa'].map(o=>`<option${f.tipo===o?' selected':''}>${o}</option>`).join('')}</select><select data-f="fin.sit"${f.sit?' style="border-color:var(--acc,#c8813a);font-weight:600"':''}>${[['','Todas as situações'],['aberto','Em aberto (a pagar e a receber)'],['pagar','Contas a pagar'],['receber','Contas a receber'],['vencidas','Vencidas (em atraso)'],['semana','Vencem nos próximos 7 dias'],['mes30','Vencem nos próximos 30 dias'],['pagas','Pagas'],['recebidas','Recebidas']].map(([k,l])=>`<option value="${k}"${f.sit===k?' selected':''}>${l}</option>`).join('')}</select></div>
+ h+=`<div class="fbar"><select data-f="fin.per" aria-label="Período">${opts.map(([k,l])=>`<option value="${k}"${per===k?' selected':''}>${l}</option>`).join('')}</select>${per==='intervalo'?`<div class="fdr"><label class="fdt">De <input type="date" id="fin_de" data-f="fin.de" value="${esc(f.de)}"${f.ate?` max="${esc(f.ate)}"`:''}></label><label class="fdt">até <input type="date" id="fin_ate" data-f="fin.ate" value="${esc(f.ate)}"${f.de?` min="${esc(f.de)}"`:''}></label></div>`:''}<select data-f="fin.setor"><option value="">Todos os setores</option>${['Pecuária','Geral'].map(o=>`<option${f.setor===o?' selected':''}>${o}</option>`).join('')}</select><select data-f="fin.centro"><option value="">Todos os centros de custo</option>${centros().filter(c=>!f.setor||centroNoSetor(c,f.setor)).map(c=>`<option value="${c.id}"${f.centro===c.id?' selected':''}>${esc(c.nome)}</option>`).join('')}</select><select data-f="fin.grupo"><option value="">Todos os grupos</option>${grupos.map(g=>`<option value="${esc(g.codigo)}"${f.grupo===g.codigo?' selected':''}>${esc(g.codigo+' '+g.nome)}</option>`).join('')}</select><select data-f="fin.conta" style="max-width:280px"><option value="">Todas as contas gerenciais</option>${contas().filter(c=>!ehGrupo(c)&&(!f.grupo||String(c.codigo).split('.')[0]===f.grupo)).map(c=>`<option value="${c.id}"${f.conta===c.id?' selected':''}>${esc(c.codigo+' '+c.nome)}</option>`).join('')}<option value="__sem"${f.conta==='__sem'?' selected':''}>Sem conta gerencial</option></select><select data-f="fin.tipo"><option value="">Receitas e despesas</option>${['Receita','Despesa'].map(o=>`<option${f.tipo===o?' selected':''}>${o}</option>`).join('')}</select><select data-f="fin.sit"${f.sit?' style="border-color:var(--acc,#c8813a);font-weight:600"':''}>${[['','Todas as situações'],['aberto','Em aberto (a pagar e a receber)'],['pagar','Contas a pagar'],['receber','Contas a receber'],['vencidas','Vencidas (em atraso)'],['semana','Vencem nos próximos 7 dias'],['mes30','Vencem nos próximos 30 dias'],['pagas','Pagas'],['recebidas','Recebidas']].map(([k,l])=>`<option value="${k}"${f.sit===k?' selected':''}>${l}</option>`).join('')}</select></div>
  ${!contas().length&&canWrite?`<div class="card" style="background:var(--warnbg);border-color:#ecd2b6;display:flex;gap:10px;align-items:center;flex-wrap:wrap"><div style="flex:1">O plano de contas ainda não foi criado.</div><button class="btn pri" data-act="seedPlano">Carregar plano padrão</button></div>`:''}
  <div class="tiles"><div class="tile"><div class="k">Receitas</div><div class="v pos">${money(rec)}</div></div><div class="tile"><div class="k">Despesas</div><div class="v neg">${money(dsp)}</div></div><div class="tile"><div class="k">Saldo</div><div class="v ${rec-dsp<0?'neg':'pos'}">${money(rec-dsp)}</div></div>${aPagar?`<div class="tile" data-act="finSit" data-v="pagar" style="cursor:pointer"><div class="k">A pagar</div><div class="v" style="color:var(--warn)">${money(aPagar)}</div><div class="s">${L.filter(x=>x.pago==='Não'&&x.tipo!=='Receita').length} lançamento(s)</div></div>`:''}${aReceber?`<div class="tile" data-act="finSit" data-v="receber" style="cursor:pointer"><div class="k">A receber</div><div class="v" style="color:#2a6f97">${money(aReceber)}</div><div class="s">${L.filter(x=>x.pago==='Não'&&x.tipo==='Receita').length} lançamento(s)</div></div>`:''}${venc.length?`<div class="tile" data-act="finSit" data-v="vencidas" style="cursor:pointer"><div class="k">Vencidas</div><div class="v neg">${money(vencP+vencR)}</div><div class="s">${venc.length} em atraso${vencP&&vencR?' · '+money(vencP)+' a pagar · '+money(vencR)+' a receber':''}</div></div>`:''}</div>
  ${dsp?finHier(L.filter(x=>x.tipo!=='Receita'),dsp):''}
@@ -3090,7 +3098,7 @@ function vqConcluir(id){const t=get('tarefas',id);if(!t)return;const m=openModal
 
 
 /* ---------- diagnóstico de erros ---------- */
-const APPV='2026-12-23a';document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#status'))openDiag()});
+const APPV='2026-12-29a';document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#status'))openDiag()});
 function regErro(x,onde){const msg=(x&&(x.message||x.code||String(x)))||'erro desconhecido';const st=((x&&x.stack)||'').split('\n').slice(0,3).join(' | ').slice(0,400);
  try{const L=JSON.parse(localStorage.getItem('errosApp')||'[]');L.unshift({t:new Date().toISOString(),onde:onde||'',msg:String(msg).slice(0,200),st,on:navigator.onLine,conn,rota:route});localStorage.setItem('errosApp',JSON.stringify(L.slice(0,15)))}catch(e){}
  try{toast('Algo deu errado'+(onde?' ('+onde+')':'')+': '+String(msg).slice(0,90)+'. Toque no aviso de conexão, no topo, para ver o diagnóstico.')}catch(e){}}
@@ -3382,9 +3390,9 @@ Object.assign(ACT,{
 });
 
 document.addEventListener('click',e=>{const el=e.target.closest('[data-act]');if(!el)return;const f=ACT[el.dataset.act];if(f){e.preventDefault();try{const r=f(el.dataset,el,e);if(r&&r.catch)r.catch(x=>regErro(x,el.dataset.act))}catch(x){regErro(x,el.dataset.act)}}},true);
-const onF=e=>{const el=e.target;if(!el.dataset||!el.dataset.f)return;const[a,b]=el.dataset.f.split('.');filt[a][b]=el.value;if(a==='animais'&&b==='ordB')filt.animais.ordP='';if(a==='fin'&&b==='grupo')filt.fin.conta='';if(a==='fin'&&b==='sit'&&['aberto','pagar','receber','vencidas','semana','mes30'].includes(el.value)&&/^\d{4}-\d{2}$/.test(filt.fin.per))filt.fin.per='tudo';if(a==='fin'&&b==='setor'&&filt.fin.centro){const c=get('centros',filt.fin.centro);if(c&&!centroNoSetor(c,el.value))filt.fin.centro=''}render()};
+const onF=e=>{const el=e.target;if(!el.dataset||!el.dataset.f)return;const[a,b]=el.dataset.f.split('.');filt[a][b]=el.value;if(a==='fin'&&b==='per'&&el.value==='intervalo'&&!filt.fin.de&&!filt.fin.ate){filt.fin.de=today().slice(0,8)+'01';filt.fin.ate=today()}if(a==='animais'&&b==='ordB')filt.animais.ordP='';if(a==='fin'&&b==='grupo')filt.fin.conta='';if(a==='fin'&&b==='sit'&&['aberto','pagar','receber','vencidas','semana','mes30'].includes(el.value)&&/^\d{4}-\d{2}$/.test(filt.fin.per))filt.fin.per='tudo';if(a==='fin'&&b==='setor'&&filt.fin.centro){const c=get('centros',filt.fin.centro);if(c&&!centroNoSetor(c,el.value))filt.fin.centro=''}render()};
 document.addEventListener('input',e=>{if(e.target.type==='search')onF(e)});
-document.addEventListener('change',e=>{if(e.target.tagName==='SELECT')onF(e)});
+document.addEventListener('change',e=>{if(e.target.tagName==='SELECT'||e.target.type==='date')onF(e)});
 
 /* ---------- render ---------- */
 let rq=0;function scheduleRender(){if(rq)return;rq=requestAnimationFrame(()=>{rq=0;render()})}
