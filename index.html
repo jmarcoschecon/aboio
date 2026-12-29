@@ -24,6 +24,7 @@
 
 
 
+
 <!--TEMA-HEAD-INI--><script>try{var t=localStorage.getItem('aboio_tema');if(t!=='claro'&&t!=='escuro')t=matchMedia('(prefers-color-scheme: dark)').matches?'escuro':'claro';document.documentElement.setAttribute('data-tema',t);var mt=document.querySelector('meta[name=theme-color]');if(mt)mt.setAttribute('content',t==='escuro'?'#0e1114':'#1f2937')}catch(e){}</script><!--TEMA-HEAD-FIM-->
 <style>
 :root{--bg:#f7f4ee;--card:#fff;--ink:#1f2937;--mut:#5f6878;--line:#e6e1d7;--pri:#a8662a;--pri2:#f6e9db;--gold:#c8813a;--dark:#1f2937;--good:#2f7a45;--warn:#9a6212;--warnbg:#fdf1dc;--bad:#b23b2e;--badbg:#fbe9e6;--r:12px}
@@ -535,6 +536,7 @@ nav.side a.pl-vq:hover{border-color:rgba(200,129,58,.6)}
 .fdt{display:flex;align-items:center;gap:6px;font-size:13.5px;color:var(--mut)}.fdt input{height:40px;padding:0 10px;border:1px solid rgba(31,27,22,.16);border-radius:8px;background:#fffdf9;font-size:14px}
 .fdr{display:flex;gap:8px;align-items:center}
 @media(max-width:600px){.fdr{grid-column:1/-1}.fdt{flex:1;min-width:0}.fdt input{flex:1;width:100%;min-width:0}}
+
 
 
 
@@ -1430,8 +1432,10 @@ function vRebanho(){const s=sub.rebanho;let h=`<div class="hd"><h2>Rebanho</h2>$
 /* ---------- relatório de vendas por animal ---------- */
 const diasNaFazenda=(a,fim)=>{const ini=a.dataEntrada||a.nascimento;const f=fim||a.dataSaida||today();return ini?Math.max(0,daysBetween(ini,f)):null};
 function custoDiarioAuto(){return memo('_cd',()=>{const desp=despPecuaria();const total=desp.reduce((s,f)=>s+valorPec(f),0);
- let cd=0;all('animais').forEach(a=>{const ini=a.dataEntrada||a.nascimento;if(!ini)return;const fim=ativo(a)?today():(a.dataSaida||today());const d=daysBetween(ini,fim);if(d>0)cd+=d});
- return{total,cabDias:cd,valor:cd?total/cd:0,n:desp.length}})}
+ // cabeças-dia só do período que tem despesas lançadas (da 1ª despesa até hoje); antes disso não há custo registrado para dividir
+ const d0=desp.map(f=>f.data).filter(Boolean).sort()[0]||null;
+ let cd=0;if(d0)all('animais').forEach(a=>{const e=a.dataEntrada||a.nascimento;if(!e)return;const ini=e>d0?e:d0;const fim=ativo(a)?today():(a.dataSaida||today());const d=daysBetween(ini,fim);if(d>0)cd+=d});
+ return{total,cabDias:cd,desde:d0,valor:cd?total/cd:0,n:desp.length}})}
 const CC_RATEIO=['MAQ','INF'];const ccRateio=f=>{const cc=f.centroId&&get('centros',f.centroId);return !!cc&&CC_RATEIO.includes(String(cc.codigo||'').toUpperCase())&&f.setor!=='Lavoura'};
 const rateioArea=()=>memo('_ra',()=>{const pas=all('lotes').reduce((s,l)=>s+(+l.area||0),0),lav=0;const pec=pas>0&&lav>0?pas/(pas+lav):pas>0?1:lav>0?0:1;return{pas,lav,pec,lavF:1-pec}});
 const setorDe=f=>f.setor||((f.centroId&&get('centros',f.centroId))||{}).setor||'Geral';
@@ -1454,7 +1458,7 @@ function relVendas(vendas){const cd=custoDiario().valor;const rows=[];
    const bruto=k.vt*sh,despV=(k.fr+k.co+k.ou)*sh,liq=k.liq*sh,manut=dias!=null?dias*cd:0,custo=custoCompra+manut,lucro=liq-custo;const arrProd=ganho!=null?ganho/30:null;
    rows.push({venda:v,a,brinco:x.brinco||a.brinco||'?',lote:x.lote||'',origem:a.origem||(a.compraId?'Comprado':''),entrada:a.dataEntrada||a.nascimento||null,dataVenda:v.data,dias,pEnt,pVenda,pFrig,carc:k.carc,ganho,gmd:ganho!=null&&dias?ganho/dias:null,arrProd,bruto,despV,liq,custoCompra,manut,custo,lucro,margem:liq?lucro/liq*100:null,custoArr:arrProd>0?manut/arrProd:null,precoArr:k.arr?liq/(k.arr*1):null})})});
  return rows}
-function openCfgCusto(){if(!canWrite)return;const cfg=get('config','geral')||{};const au=custoDiarioAuto();const m=openModal(()=>({title:'Custo de manutenção por cabeça/dia',body:`<p class="small" style="margin-top:0">Automático: <b>${money(au.valor)}</b> por cabeça/dia (${money(au.total)} de despesas da pecuária, máquinas e infraestrutura ÷ ${num(au.cabDias)} cabeças-dia). Para usar outro valor, preencha abaixo. Deixe em branco para voltar ao automático.</p><form><label class="fld full"><span>Custo manual (R$ por cabeça/dia)</span><input name="cd" inputmode="decimal" value="${cfg.custoDiario!=null?esc(String(cfg.custoDiario).replace('.',',')):''}" placeholder="automático"></label><button type="submit" hidden></button></form>`,foot:'<button class="btn" data-x="c">Cancelar</button><button class="btn pri" data-x="s">Salvar</button>'}),{form:true});
+function openCfgCusto(){if(!canWrite)return;const cfg=get('config','geral')||{};const au=custoDiarioAuto();const m=openModal(()=>({title:'Custo de manutenção por cabeça/dia',body:`<p class="small" style="margin-top:0">Automático: <b>${money(au.valor)}</b> por cabeça/dia (${money(au.total)} de despesas da pecuária, máquinas e infraestrutura ÷ ${num(au.cabDias)} cabeças-dia${au.desde?' desde '+fmtD(au.desde):''}). Para usar outro valor, preencha abaixo. Deixe em branco para voltar ao automático.</p><form><label class="fld full"><span>Custo manual (R$ por cabeça/dia)</span><input name="cd" inputmode="decimal" value="${cfg.custoDiario!=null?esc(String(cfg.custoDiario).replace('.',',')):''}" placeholder="automático"></label><button type="submit" hidden></button></form>`,foot:'<button class="btn" data-x="c">Cancelar</button><button class="btn pri" data-x="s">Salvar</button>'}),{form:true});
  const go=()=>{const v=m.el.querySelector('[name=cd]').value.trim();let n=null;if(v){n=parseNum(v);if(isNaN(n)||n<0){toast('Valor inválido.');return}}save('config',{custoDiario:n},'geral');closeModal(m);toast(n==null?'Usando cálculo automático':'Custo atualizado ✓')};
  m.el.querySelector('[data-x=s]').onclick=go;m.el.querySelector('[data-x=c]').onclick=()=>closeModal(m);m.el.querySelector('form').onsubmit=e=>{e.preventDefault();go()}}
 async function saveXlsx(sheets,fname){if(exporting)return;const C=window.claude;const dl=C&&C.use?await C.use('downloads').catch(()=>null):null;
@@ -1481,7 +1485,7 @@ function vRelVendas(){const V=all('vendas').slice().sort(byDateDesc);const f=fil
  <tr><td>(−) Custo de manutenção</td><td class="n neg">${money(L.manut)}</td><td class="n mut small">${money(cd.valor)}/cab./dia${L.custoArrProd!=null?' · '+money(L.custoArrProd)+'/@ prod.':''}</td></tr>
  <tr><td><b>Custo total</b></td><td class="n"><b>${money(L.custo)}</b></td><td class="n mut small">${money(L.custo/L.k.q)}/cab.</td></tr>
  <tr style="background:#f9f7f2"><td><b>Lucro do lote</b></td><td class="n ${L.lucro<0?'neg':'pos'}"><b>${money(L.lucro)}</b></td><td class="n small"><b>${money(L.lucro/L.k.q)}/cab.</b> · margem ${num(L.k.liq?L.lucro/L.k.liq*100:0,1)}%</td></tr></table></div>`;
- h+=`<div class="card small" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><div style="flex:1;min-width:220px"><b>Custo de manutenção usado: ${money(cd.valor)} por cabeça/dia</b><div class="mut">${cd.manual?'Valor definido manualmente.':`Automático: despesas da pecuária, máquinas e infraestrutura (${money(cd.total)}) ÷ ${num(cd.cabDias)} cabeças-dia. Não inclui compra de gado nem frete/comissão de compras e vendas.`}</div></div>${canWrite?'<button class="btn sm" data-act="cfgCusto">Alterar</button>':''}</div>`;
+ h+=`<div class="card small" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><div style="flex:1;min-width:220px"><b>Custo de manutenção usado: ${money(cd.valor)} por cabeça/dia</b><div class="mut">${cd.manual?'Valor definido manualmente.':`Automático: despesas da pecuária, máquinas e infraestrutura (${money(cd.total)}) ÷ ${num(cd.cabDias)} cabeças-dia${cd.desde?' desde '+fmtD(cd.desde)+' (início das despesas lançadas)':''}. Não inclui compra de gado nem frete/comissão de compras e vendas.`}</div></div>${canWrite?'<button class="btn sm" data-act="cfgCusto">Alterar</button>':''}</div>`;
  const th=['Brinco','Proprietário','Ferro','Origem','Entrada','Dias','Peso entrada','Peso venda','Ganho','GMD','Receita líq.','Custo compra','Custo manut.','Custo total','Lucro','Margem'];
  h+=`<div class="sec-t">Animais (${L.R.length})</div><div class="list" style="overflow-x:auto"><table class="t" style="min-width:1100px"><tr>${th.map((t,i)=>`<th class="${i>4?'n':''}" style="padding-left:10px">${t}</th>`).join('')}</tr>${L.R.map(r=>`<tr><td style="padding-left:10px"><b>${esc(r.brinco)}</b><div class="mut" style="font-size:11px">${esc([r.a.sexo,r.a.categoria].filter(Boolean).join(' · '))}</div></td><td class="small">${esc(r.a.proprietario||'—')}</td><td class="small">${esc(r.a.ferro||'—')}</td><td class="small">${esc(r.origem||'—')}</td><td>${fmtD(r.entrada)}</td><td class="n">${r.dias!=null?num(r.dias):'—'}</td><td class="n">${r.pEnt?num(r.pEnt)+' kg':'—'}</td><td class="n">${num(r.pVenda)} kg${r.pFrig?`<div class="mut" style="font-size:11px">frig. ${num(r.pFrig)} kg</div>`:''}</td><td class="n">${r.ganho!=null?num(r.ganho)+' kg':'—'}</td><td class="n">${r.gmd!=null?num(r.gmd,3):'—'}</td><td class="n">${money(r.liq)}</td><td class="n">${money(r.custoCompra)}</td><td class="n">${money(r.manut)}</td><td class="n">${money(r.custo)}</td><td class="n ${r.lucro<0?'neg':'pos'}"><b>${money(r.lucro)}</b></td><td class="n">${r.margem!=null?num(r.margem,1)+'%':'—'}</td></tr>`).join('')}
  <tr style="background:#f9f7f2"><td style="padding-left:10px"><b>Total</b></td><td></td><td></td><td></td><td></td><td class="n">${L.diasMed!=null?'méd. '+num(L.diasMed):''}</td><td class="n">${L.pEntMed?'méd. '+num(L.pEntMed):''}</td><td class="n"><b>${num(L.k.pf)} kg</b></td><td class="n">${L.ganhoMed!=null?'méd. '+num(L.ganhoMed):''}</td><td class="n">${L.gmdMed!=null?'méd. '+num(L.gmdMed,3):''}</td><td class="n"><b>${money(L.k.liq)}</b></td><td class="n"><b>${money(L.compra)}</b></td><td class="n"><b>${money(L.manut)}</b></td><td class="n"><b>${money(L.custo)}</b></td><td class="n ${L.lucro<0?'neg':'pos'}"><b>${money(L.lucro)}</b></td><td class="n"><b>${num(L.k.liq?L.lucro/L.k.liq*100:0,1)}%</b></td></tr></table></div>
@@ -3050,7 +3054,7 @@ function vqConcluir(id){const t=get('tarefas',id);if(!t)return;const m=openModal
 
 
 /* ---------- diagnóstico de erros ---------- */
-const APPV='2026-12-29d';document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#status'))openDiag()});
+const APPV='2026-12-29e';document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#status'))openDiag()});
 function regErro(x,onde){const msg=(x&&(x.message||x.code||String(x)))||'erro desconhecido';const st=((x&&x.stack)||'').split('\n').slice(0,3).join(' | ').slice(0,400);
  try{const L=JSON.parse(localStorage.getItem('errosApp')||'[]');L.unshift({t:new Date().toISOString(),onde:onde||'',msg:String(msg).slice(0,200),st,on:navigator.onLine,conn,rota:route});localStorage.setItem('errosApp',JSON.stringify(L.slice(0,15)))}catch(e){}
  try{toast('Algo deu errado'+(onde?' ('+onde+')':'')+': '+String(msg).slice(0,90)+'. Toque no aviso de conexão, no topo, para ver o diagnóstico.')}catch(e){}}
