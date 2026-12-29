@@ -21,6 +21,7 @@
 
 
 
+
 <!--TEMA-HEAD-INI--><script>try{var t=localStorage.getItem('aboio_tema');if(t!=='claro'&&t!=='escuro')t=matchMedia('(prefers-color-scheme: dark)').matches?'escuro':'claro';document.documentElement.setAttribute('data-tema',t);var mt=document.querySelector('meta[name=theme-color]');if(mt)mt.setAttribute('content',t==='escuro'?'#0e1114':'#1f2937')}catch(e){}</script><!--TEMA-HEAD-FIM-->
 <style>
 :root{--bg:#f7f4ee;--card:#fff;--ink:#1f2937;--mut:#5f6878;--line:#e6e1d7;--pri:#a8662a;--pri2:#f6e9db;--gold:#c8813a;--dark:#1f2937;--good:#2f7a45;--warn:#9a6212;--warnbg:#fdf1dc;--bad:#b23b2e;--badbg:#fbe9e6;--r:12px}
@@ -534,6 +535,7 @@ nav.side a.pl-vq:hover{border-color:rgba(200,129,58,.6)}
 @media(max-width:600px){.fdr{grid-column:1/-1}.fdt{flex:1;min-width:0}.fdt input{flex:1;width:100%;min-width:0}}
 
 
+
 /*TEMA-ESCURO-INI*/
 html[data-tema=escuro]{--bg:#131619;--card:#1b1f24;--ink:#e9e4da;--mut:#a39e95;--line:#3b3832;--pri:#d28c4b;--pri2:#3c3227;--gold:#d08f4c;--dark:#e9e4da;--good:#7cc590;--warn:#ecc58e;--warnbg:#3e3421;--bad:#ec8576;--badbg:#392522;--r:12px}
 html[data-tema=escuro] .top h1{color:#322f27}
@@ -773,6 +775,7 @@ html[data-tema=escuro] [style*="background:#faf7f1"]{background-color:#26231e!im
 html[data-tema=escuro] [style*="background:#fbe9e6"]{background-color:#392522!important}
 html[data-tema=escuro] [style*="background:#fbf8f0"]{background-color:#26241e!important}
 html[data-tema=escuro] [style*="background:#fff"]{background-color:#1b1f24!important}
+html[data-tema=escuro] [style*="background:#fffdf9"]{background-color:#15181c!important}
 html[data-tema=escuro] [style^="color:#1f2937"],html[data-tema=escuro] [style*=";color:#1f2937"],html[data-tema=escuro] [style*=" color:#1f2937"]{color:#e9e4da!important}
 html[data-tema=escuro] [style^="color:#2a6f97"],html[data-tema=escuro] [style*=";color:#2a6f97"],html[data-tema=escuro] [style*=" color:#2a6f97"]{color:#9bc6de!important}
 html[data-tema=escuro] [style^="color:#2f6b3a"],html[data-tema=escuro] [style*=";color:#2f6b3a"],html[data-tema=escuro] [style*=" color:#2f6b3a"]{color:#7cc590!important}
@@ -1384,7 +1387,7 @@ function vPainelGeral(){
  <div class="card" style="margin-top:14px"><h3>Custo por cabeça e rebanho – últimos 12 meses</h3><div style="overflow-x:auto"><table class="t" style="min-width:560px"><tr><th>Mês</th><th class="n">Cabeças no fim do mês</th><th class="n">Cabeças médias</th><th class="n">Despesas pecuária</th><th class="n">Custo/cabeça</th><th class="n">Por dia</th></tr>${lastMonths(12).reverse().map(k=>{const c=custoCabMes(k);return c?`<tr><td>${mesLabel(k)}${c.parcial?' <span class="mut small">(até hoje)</span>':''}</td><td class="n"><b>${num(c.fimN)}</b></td><td class="n">${num(c.cab)}</td><td class="n">${money(c.desp)}</td><td class="n"><b>${c.custo!=null?money(c.custo):'—'}</b></td><td class="n mut">${c.custo!=null?money(c.custo/c.dias):'—'}</td></tr>`:''}).join('')}${(()=>{const c=custoCab12();return c.mes!=null?`<tr style="background:var(--pri2)"><td><b>${c.lbl[0].toUpperCase()+c.lbl.slice(1)}</b> <span class="mut small">${c.n>1?mesLabel(c.ini)+' a '+mesLabel(c.fim):mesLabel(c.ini)}</span></td><td class="n"></td><td class="n mut small">${num(c.cd/30.4375)} cab.-mês</td><td class="n"><b>${money(c.desp)}</b> <span class="mut small">total</span></td><td class="n"><b>${money(c.mes)}</b></td><td class="n">${money(c.dia)}</td></tr>`:''})()}</table></div><div class="mut small" style="margin-top:6px">Despesas com setor Pecuária + centros Máquinas e Infraestrutura + Administração geral; sem compra de gado, frete/comissão de compras e vendas e investimentos ÷ média de cabeças no mês.</div></div>
  ${an.length?`<div class="card" style="margin-top:14px"><h3>Rebanho por categoria</h3>${Object.entries(cats).sort((a,b)=>b[1]-a[1]).map(([c,n])=>`<div style="margin:8px 0"><div style="display:flex;justify-content:space-between;font-size:14px"><span>${esc(c)}</span><b>${n}</b></div><div class="bar"><i style="width:${n/an.length*100}%"></i></div></div>`).join('')}</div>`:''}`}
 
-function vRebanho(){const s=sub.rebanho;let h=`<div class="hd"><h2>Rebanho</h2>${s==='animais'?'<button class="btn" data-act="expRebanho">Imprimir / exportar</button>'+(canWrite?'<button class="btn" data-act="importar">Importar SYSCriador</button>':'')+addBtn('animais','Animal'):s==='pesagens'?(canWrite?'<button class="btn" data-act="pesarLote">Pesar lote</button>':'')+addBtn('pesagens','Pesagem'):s==='mortes'?addBtn('mortes','Lançar morte'):s==='nascimentos'?addBtn('nascimentos','Nascimento'):s==='vendas'?(canWrite?'<button class="btn pri" data-act="novaVenda">+ Venda</button>':''):s==='compras'?'<button class="btn" data-act="sub" data-page="rebanho" data-v="simulador">Simular compra</button>'+addBtn('compras','Compra'):s==='lotes'?(canWrite?'<button class="btn" data-act="transf">⇄ Transferir animais</button>':'')+addBtn('lotes','Lote'):s==='simulador'?'':s==='nutricao'?addBtn('dietas','Suplementação'):addBtn('sanitario','Manejo')}</div>`+seg('rebanho',[['animais','Animais'],['compras','Compras'],['lotes','Lotes'],['mortes','Mortes'],['nascimentos','Nascimentos'],['nutricao','Nutrição'],['pesagens','Pesagens'],['sanidade','Sanidade'],['simulador','Simulador'],['vendas','Vendas']],s);
+function vRebanho(){const s=sub.rebanho;let h=`<div class="hd"><h2>Rebanho</h2>${s==='animais'?'<button class="btn" data-act="expRebanho">Imprimir / exportar</button>'+(canWrite?'<button class="btn" data-act="propFerro">Proprietário pelo ferro</button><button class="btn" data-act="importar">Importar SYSCriador</button>':'')+addBtn('animais','Animal'):s==='pesagens'?(canWrite?'<button class="btn" data-act="pesarLote">Pesar lote</button>':'')+addBtn('pesagens','Pesagem'):s==='mortes'?addBtn('mortes','Lançar morte'):s==='nascimentos'?addBtn('nascimentos','Nascimento'):s==='vendas'?(canWrite?'<button class="btn pri" data-act="novaVenda">+ Venda</button>':''):s==='compras'?'<button class="btn" data-act="sub" data-page="rebanho" data-v="simulador">Simular compra</button>'+addBtn('compras','Compra'):s==='lotes'?(canWrite?'<button class="btn" data-act="transf">⇄ Transferir animais</button>':'')+addBtn('lotes','Lote'):s==='simulador'?'':s==='nutricao'?addBtn('dietas','Suplementação'):addBtn('sanitario','Manejo')}</div>`+seg('rebanho',[['animais','Animais'],['compras','Compras'],['lotes','Lotes'],['mortes','Mortes'],['nascimentos','Nascimentos'],['nutricao','Nutrição'],['pesagens','Pesagens'],['sanidade','Sanidade'],['simulador','Simulador'],['vendas','Vendas']],s);
  if(s==='simulador')return h+vSimulador();
  if(s==='nutricao')return h+vNutricao();
  if(s==='compras')return h+vCompras();
@@ -2202,6 +2205,28 @@ async function lerXlsx(buf){const u8=new Uint8Array(buf),dv=new DataView(buf);le
  const nome=Object.keys(F).filter(k=>/^xl\/worksheets\/sheet\d+\.xml$/.test(k)).sort((a,b)=>parseInt(a.match(/\d+/))-parseInt(b.match(/\d+/)))[0];if(!nome)throw new Error('planilha vazia');
  const doc=P(await rd(nome));const ci=r=>{let n=0;for(const ch of r.replace(/\d+/g,''))n=n*26+ch.charCodeAt(0)-64;return n-1};
  return[...doc.getElementsByTagName('row')].map(row=>{const out=[];[...row.getElementsByTagName('c')].forEach(c=>{const t=c.getAttribute('t'),v=c.getElementsByTagName('v')[0];let val=v?v.textContent:'';if(t==='s')val=ss[+val]??'';else if(t==='inlineStr')val=[...c.getElementsByTagName('t')].map(x=>x.textContent).join('');else if(t!=='str'&&val!==''&&!isNaN(+val))val=+val;out[ci(c.getAttribute('r')||'A')]=val});return out})}
+function openPropFerro(){if(!canWrite)return;
+ const PRE={'MC':'Marcos Filho','JP':'João Pedro','AL':'Alberto'};
+ const kf=a=>String(a.ferro||'').trim().toUpperCase();
+ const st={todos:true,map:{}};
+ const base=()=>all('animais').filter(a=>kf(a)&&(st.todos||ativo(a)));
+ const ferros=()=>{const m={};base().forEach(a=>{const k=kf(a);m[k]=m[k]||{n:0,props:{}};m[k].n++;const p=propDe(a)||'Sem proprietário';m[k].props[p]=(m[k].props[p]||0)+1});return Object.entries(m).sort((a,b)=>b[1].n-a[1].n||a[0].localeCompare(b[0]))};
+ ferros().forEach(([k])=>{if(!(k in st.map))st.map[k]=PRE[k]||''});
+ const muda=()=>base().filter(a=>{const p=(st.map[kf(a)]||'').trim();return p&&p!==propDe(a)});
+ const m=openModal(()=>({title:'Proprietário pelo ferro',body:'<div class="pf-b"></div>',foot:'<div class="pf-f" style="display:flex;gap:8px;justify-content:flex-end;width:100%"></div>'}),{form:true});
+ const B=m.el.querySelector('.pf-b'),Fo=m.el.querySelector('.pf-f');
+ function paint(){const F=ferros(),M=muda();
+  B.innerHTML=`<p class="mut small" style="margin:0 0 12px">Escreva o proprietário de cada ferro. Todos os animais com aquele ferro passam a ter esse proprietário. Deixe em branco para não mexer.</p>
+  <label style="display:flex;gap:8px;align-items:center;margin-bottom:12px;font-size:14px"><input type="checkbox" class="pf-t"${st.todos?' checked':''}> Incluir animais vendidos e mortos (para os relatórios de venda)</label>
+  ${F.length?`<table class="t"><tr><th>Ferro</th><th class="n">Animais</th><th>Proprietário hoje</th><th>Novo proprietário</th></tr>${F.map(([k,v])=>`<tr><td><b>${esc(k)}</b></td><td class="n">${num(v.n)}</td><td class="small mut">${Object.entries(v.props).sort((a,b)=>b[1]-a[1]).map(([p,n])=>esc(p)+' ('+n+')').join(', ')}</td><td><input type="text" class="pf-i" data-k="${esc(k)}" value="${esc(st.map[k]||'')}" list="dl_props" placeholder="não mudar" style="width:100%;min-width:140px;height:36px;padding:0 10px;border:1px solid rgba(31,27,22,.16);border-radius:8px;background:#fffdf9"></td></tr>`).join('')}</table>`:'<p>Nenhum animal tem ferro cadastrado.</p>'}
+  <datalist id="dl_props">${[...new Set(all('animais').map(propDe).filter(Boolean))].map(p=>`<option value="${esc(p)}">`).join('')}</datalist>
+  <div class="pf-r" style="margin-top:12px;font-size:14px"><b>${num(M.length)}</b> animal(is) vão mudar de proprietário.</div>`;
+  B.querySelector('.pf-t').onchange=e=>{st.todos=e.target.checked;ferros().forEach(([k])=>{if(!(k in st.map))st.map[k]=PRE[k]||''});paint()};
+  B.querySelectorAll('.pf-i').forEach(i=>i.oninput=()=>{st.map[i.dataset.k]=i.value;const n=muda().length;B.querySelector('.pf-r').innerHTML='<b>'+num(n)+'</b> animal(is) vão mudar de proprietário.';Fo.querySelector('[data-z=ok]').disabled=!n});
+  Fo.innerHTML='<button class="btn" data-z="c">Cancelar</button><button class="btn pri" data-z="ok"'+(M.length?'':' disabled')+'>Aplicar</button>';
+  Fo.querySelector('[data-z=c]').onclick=()=>closeModal(m);
+  Fo.querySelector('[data-z=ok]').onclick=()=>{const L=muda();if(!L.length)return;const cont={};L.forEach(a=>{const p=st.map[kf(a)].trim();save('animais',{proprietario:p},a.id);cont[p]=(cont[p]||0)+1});closeModal(m);toast(num(L.length)+' animal(is) atualizado(s): '+Object.entries(cont).map(([p,n])=>p+' '+n).join(', ')+' ✓')}}
+ paint()}
 function openTransfer(origem){if(!canWrite)return;const lotes=all('lotes').slice().sort((a,b)=>(a.nome||'').localeCompare(b.nome||'','pt-BR',{numeric:true}));
  if(!lotes.length){toast('Crie os lotes primeiro.');return}
  const st={orig:origem??(lotes[0].nome),dest:'',data:today(),q:'',sexo:'',pmin:'',pmax:'',ord:'',sel:new Set(),step:1};
@@ -2512,7 +2537,7 @@ const ACT={
  relVenda:d=>{filt.rel.modo='rel';filt.rel.venda=d.id;sub.rebanho='vendas';closeModal();render()},
  verCompra:d=>verCompra(d.id),pgEdit:d=>openPg(d.col,d.id),cmpPdf:()=>cmpPdf(),vdPdf:()=>vdPdf(),vdAba:d=>{filt.vd.aba=d.v;render()},vdComp:d=>{filt.vd.comp=d.v;filt.vd.aba='graf';render();scrollTo(0,0)},
  novaVenda:d=>openVenda(d.lote||''),
- verVenda:d=>verVenda(d.id),vendaPdf:d=>vendaPdf(d.id),
+ verVenda:d=>verVenda(d.id),vendaPdf:d=>vendaPdf(d.id),propFerro:()=>openPropFerro(),
  selLote:(d,el,e)=>{e.stopPropagation();openLoteSelect(d.id)},
  verLote:(d,el,e)=>{e.stopPropagation();filt.animais.lote=d.l;filt.animais.status='Ativo';sub.rebanho='animais';render();scrollTo(0,0)},
  go:d=>{if(d.s)sub[d.r]=d.s;location.hash=d.r;route=d.r;render();scrollTo(0,0)},
@@ -3098,7 +3123,7 @@ function vqConcluir(id){const t=get('tarefas',id);if(!t)return;const m=openModal
 
 
 /* ---------- diagnóstico de erros ---------- */
-const APPV='2026-12-29b';document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#status'))openDiag()});
+const APPV='2026-12-29c';document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#status'))openDiag()});
 function regErro(x,onde){const msg=(x&&(x.message||x.code||String(x)))||'erro desconhecido';const st=((x&&x.stack)||'').split('\n').slice(0,3).join(' | ').slice(0,400);
  try{const L=JSON.parse(localStorage.getItem('errosApp')||'[]');L.unshift({t:new Date().toISOString(),onde:onde||'',msg:String(msg).slice(0,200),st,on:navigator.onLine,conn,rota:route});localStorage.setItem('errosApp',JSON.stringify(L.slice(0,15)))}catch(e){}
  try{toast('Algo deu errado'+(onde?' ('+onde+')':'')+': '+String(msg).slice(0,90)+'. Toque no aviso de conexão, no topo, para ver o diagnóstico.')}catch(e){}}
